@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slideport · OMERO to Mosaic</title>
+<link rel="icon" href="/mark.svg"><link rel="stylesheet" href="/app.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<header><div class="wrap bar">
+<div class="brand"><img src="/mark.svg" width="35" alt="">Slideport</div>
+<span class="badge" id="session">Local app</span>
+<button id="disconnect" class="link" hidden>Disconnect</button>
+<button id="help" class="link"><span class="q">?</span> Help</button>
+</div></header>
+<main class="wrap">
+<nav aria-label="Export steps"><span>Connect</span><i></i><span>Choose image</span><i></i><span>Configure story</span><i></i><span>Export</span></nav>
+<div id="error" role="alert" hidden></div>
+<section class="intro" id="intro">
+<div class="card" id="connection">
+<h1>Connect to OMERO</h1>
+<p>Turn a multiplex image into a portable Mosaic story.</p>
+<form id="login" autocomplete="off">
+<label for="base">OMERO.web server</label><select id="base" required></select>
+<div class="switch"><button id="public" type="button" aria-pressed="true">Public access</button><button id="private" type="button" aria-pressed="false">Sign in</button></div>
+<div id="credentials" hidden>
+<div id="instances" hidden><label for="instance">OMERO instance</label><select id="instance"></select></div>
+<label for="user">Username</label><input id="user" autocomplete="off" placeholder="OMERO username">
+<label for="password">Password</label><input id="password" autocomplete="off" type="password" placeholder="OMERO or temporary password">
+<p class="small">Sent over HTTPS to <b id="destination"></b>. The app does not save passwords. Browser SSO is unavailable.</p>
+</div>
+<p id="publicTip" class="small">Explore publicly accessible images without an account. For a private image, select Sign in.</p>
+<button class="primary full" id="connect" disabled>Continue with public access <span>→</span></button>
+</form>
+</div>
+<div id="source" class="card" hidden>
+<h1>Choose an image</h1>
+<p>Paste a link from OMERO.web, iViewer or PathViewer, or enter a numeric image ID.</p>
+<form id="lookup" autocomplete="off">
+<label for="image">Image link or ID</label><input id="image" placeholder="https://…/webclient/?show=image-…" maxlength="5000" required>
+<p class="small" id="host"></p>
+<button class="primary full" id="load">Load image <span>→</span></button>
+</form>
+<button id="pvExample" class="link">PathViewer example · 1917571</button><br><button id="example" class="link">OMERO example · 2163657</button>
+</div>
+<aside class="art">
+<svg viewBox="0 0 460 245" aria-hidden="true">
+<defs>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#8fd7d2" opacity=".28"/></pattern>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#255256"/><stop offset="1" stop-color="#102333"/></linearGradient>
+<path id="slide" d="M76 92Q70 88 78 84L260 8Q268 5 275 8L383 54Q390 58 382 62L199 139Q192 142 184 139Z"/>
+<g id="layer"><use href="#slide" stroke="currentColor" fill="url(#paper)" stroke-width="1.5"/><g transform="matrix(1 -.42 1 .42 103 83)"><rect x="4" y="2" width="27" height="87" rx="4" fill="currentColor" opacity=".22"/><path d="M11 15v43m5-43v25" stroke="currentColor" opacity=".85" stroke-width="2"/><g id="cells"/></g></g>
+</defs>
+<rect width="460" height="245" fill="url(#grid)"/>
+<use href="#layer" y="90" color="#aa9aff"/><use href="#layer" y="46" color="#ffac77"/><use href="#layer" color="#6ce5be"/>
+<path d="M75 91v89m311-122v90m-195-7v90" stroke="#d5ece9" stroke-dasharray="3 5" opacity=".65"/>
+</svg>
+<div class="eyebrow">OMERO &nbsp; → &nbsp; MOSAIC HTML</div>
+<h2>One file, interactive channels</h2>
+<p>Select markers, group them into waypoints and download a story that opens offline in a browser.</p>
+</aside></section>
+<section id="editor" hidden>
+<div class="row between"><h1>Configure your story</h1><button id="back" class="secondary">Change image</button></div>
+<div class="editor">
+<div class="card">
+<div class="thumb"><img id="preview" alt="OMERO server thumbnail" hidden><span id="previewText">Loading thumbnail…</span></div>
+<div class="small" id="metadata"></div>
+<label for="title">Story title</label><input id="title" maxlength="160" required>
+<label for="resolution">Output resolution</label><select id="resolution"></select>
+<div class="row" id="planes"><div><label for="z">Z plane</label><input type="number" id="z" min="1"></div><div><label for="t">Time point</label><input type="number" id="t" min="1"></div></div>
+<div class="summary"><b id="estimate"></b><p class="small" id="detail"></p></div>
+<button class="primary full" id="create">Create Mosaic HTML <span>→</span></button>
+</div>
+<div class="card markers">
+<div class="row between"><h2>Channels</h2><div class="row"><button class="link" id="all">All</button><button class="link" id="active">Active</button><button class="link" id="none">None</button></div></div>
+<p class="small" id="inference"></p>
+<div class="row between"><select id="sets" aria-label="Saved PathViewer configuration" hidden></select>
+<button id="restore" class="link" hidden>Restore saved</button>
+<select id="grouping" aria-label="Grouping"><option value="auto">Suggested groups</option><option value="one">One group</option><option value="four">Groups of four</option><option value="single">One per marker</option><option value="custom" disabled>Custom groups</option></select>
+<input id="search" type="search" placeholder="Find marker or group" aria-label="Filter markers"></div>
+<div class="table"><table><thead><tr><th>Include marker</th><th id="onHeader" hidden>On</th><th>Color</th><th>Min</th><th>Max</th><th id="groupHeader">Group</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p class="small" id="caveat"></p>
+</div>
+</div>
+</section>
+<section id="export" class="card finish" hidden>
+<div class="eyebrow">MOSAIC HTML</div>
+<h1 id="phase" aria-live="polite"></h1>
+<p id="storyname"></p>
+<progress id="progress" value="0" max="1"></progress>
+<p id="counts"></p>
+<button class="secondary" id="cancel">Cancel export</button>
+<div id="done" hidden>
+<form action="/download" method="post" id="save"><input type="hidden" id="ticket" name="ticket"><button class="primary full">Download HTML ↓</button></form>
+<p class="small">Open the downloaded HTML in a browser. Anyone with the file can view the included channels without an OMERO login.</p>
+<button id="edit" class="link">Return to settings</button>
+</div>
+</section>
+<footer><span>Slideport 1.1</span><span>Read-only image access &nbsp; · &nbsp; Local conversion</span></footer>
+</main>
+<dialog id="guide"><button id="dismiss" class="secondary">Close</button><h2>Using Slideport</h2>
+<p>Check the HTTPS server before signing in. Use your OMERO account or an approved temporary password if available. To add a trusted OMERO.web site, edit <code>servers.txt</code> and restart the launcher.</p>
+<p>Open an image link. To try the public HMS example, select public access, then click <b>PathViewer example</b> and <b>Load image</b>.</p>
+<p>Saved PathViewer groups keep their order, marker windows, colors and visibility. Include keeps a marker in the story. On sets its initial visibility. Click Restore saved to undo group edits. Without a saved set, check the suggested assignments. The thumbnail shows the server view. The edited ranges apply during export.</p>
+<p>The HTML contains one resolution, one Z/T plane and compressed display channels. Raw intensities, ROI annotations, saved layouts and camera positions are excluded. Use authorized storage for downloads.</p>
+<p>Disconnect to clear local temporary files. Idle sessions expire after 20 minutes. Keep the launcher open until the download finishes.</p>
+</dialog>
+</body></html>

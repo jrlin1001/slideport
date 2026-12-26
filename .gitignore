@@ -1,0 +1,23 @@
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.env
+.env.*
+.DS_Store
+Thumbs.db
+
+# Local builds and exported stories
+/runtime/
+/dist/
+/build/
+*.zip
+*.html
+!static/index.html
+*.tif
+*.tiff
+*.jpeg
+*.jpg
+*.log
