@@ -1,0 +1,74 @@
+name: Publish Slideport 1.2
+on:
+  push:
+    branches: ['release/slideport-v1.2']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'jrlin1001/slideport' && github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      TARGET: b2884b6ba19698292ef91f137bb95761fb6f1955
+      GH_REPO: jrlin1001/slideport
+      PACKAGE: Slideport-1.2-Win64.zip
+      GUIDE: Slideport-1.2-Quick-Start.txt
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: b2884b6ba19698292ef91f137bb95761fb6f1955
+          persist-credentials: false
+      - name: Verify source and build with the pinned Windows runtime
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$TARGET"
+          test "$(git rev-parse 'HEAD^{tree}')" = 34bbb82e6fbea2e3b41bc4854e56abe6b552036e
+          python3 -m unittest -v
+          curl -fsSL --retry 3 https://www.python.org/ftp/python/3.14.3/python-3.14.3-embed-amd64.zip -o runtime.zip
+          python3 bundle.py --runtime runtime.zip
+          unzip -tq "$PACKAGE"
+          unzip -p "$PACKAGE" 'Slideport/START HERE.txt' > "$GUIDE"
+          echo "a6ae64d4b543caa5efbc4410b777ab45c8c2f1c07be760bbfae1db583ab2960c  $GUIDE" | sha256sum -c -
+          test "$(unzip -Z1 "$PACKAGE" | wc -l)" -eq 57
+          cat > notes.md <<'NOTES'
+          Slideport converts an OMERO or PathViewer image into a portable Mosaic HTML story. If you received a finished HTML file, open it directly in Edge or Chrome. You only need Slideport to create a story.
+          
+          ## Get started on Windows x64
+          
+          1. Download [Slideport-1.2-Win64.zip](https://github.com/jrlin1001/slideport/releases/download/v1.2/Slideport-1.2-Win64.zip). Python is included. Right-click the ZIP and choose **Extract All**.
+          2. Open the extracted **Slideport** folder. Double-click **Start Slideport.cmd** and keep the console open. If your browser does not open automatically, use the local address printed in the console.
+          3. Choose the HMS server and **Public access**. Click **ROI example · 1604831**, then **Load image**. Check for three RGB channels and three supported rectangles. Leave **Annotations → Include** checked.
+          4. Click **Create Mosaic HTML**, review the annotation report and select **Download HTML**. Open the file offline. Use **ROIs** to locate or rename a rectangle and **Layers** to show or hide annotations.
+          5. To keep edits, choose **Save as → Single HTML** with **Update this waypoint** checked. When finished, select **Disconnect** in Slideport and press **Ctrl+C** in the console.
+          
+          [Collaborator quick start](https://github.com/jrlin1001/slideport/releases/download/v1.2/Slideport-1.2-Quick-Start.txt) · [Full guide and macOS/Linux setup](https://github.com/jrlin1001/slideport/blob/v1.2/README.md)
+          
+          ## New in 1.2
+          
+          - Import rectangles, ellipses, polygons, points, labels, lines with optional arrowheads and polylines. The story retains source IDs, styles and available labels and descriptions.
+          - Group annotations by category or author, or keep them in one layer. Author names are off by default. Offline edits leave OMERO unchanged.
+          - Review skipped shapes and approximations. Raster masks are unsupported. WebGateway may omit names, authors, categories and channel restrictions.
+          
+          ## Before sharing
+          
+          The HTML contains rendered images at one resolution and one Z/T plane. It is unencrypted and includes hidden channels and layers. Review labels and descriptions for sensitive information. To omit annotations, uncheck **Include** under **Annotations** before export. Share only with authorized recipients.
+          
+          ## Verification
+          
+          All 19 automated tests passed. For public HMS image 1604831, all three rectangle IDs, bounds and styles matched the source. All 75 JPEG tiles at 1/8 resolution matched the downloads. Native Windows launch remains untested.
+
+          Windows ZIP SHA-256
+
+          NOTES
+          printf '    %s\n' "$(sha256sum "$PACKAGE" | cut -d' ' -f1)" >> notes.md
+      - name: Publish v1.2 and verify downloads
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v1.2 "$PACKAGE" "$GUIDE" --target "$TARGET" --title 'Slideport 1.2' --notes-file notes.md --latest
+          gh release download v1.2 --dir verify --pattern "$PACKAGE" --pattern "$GUIDE"
+          cmp "$PACKAGE" "verify/$PACKAGE"
+          cmp "$GUIDE" "verify/$GUIDE"
+          gh release view v1.2 --json tagName,url,isDraft,assets
