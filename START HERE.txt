@@ -1,4 +1,4 @@
-SLIDEPORT 1.1    |    OMERO / PathViewer to Mosaic HTML
+SLIDEPORT 1.2    |    OMERO / PathViewer to Mosaic HTML
 
 Windows x64
   1. Extract the complete Windows ZIP to a local folder.
@@ -8,6 +8,23 @@ Windows x64
 Source package on macOS or Linux
   Open a terminal in the extracted Slideport folder and run python3 app.py
   Requires Python 3.10+ and a modern browser. No pip install is required.
+
+Try the annotated HMS slide
+  1. Choose the HMS server and Public access, then continue.
+  2. Click ROI example (1604831), then Load image.
+  3. Check PathViewer 54604, three channels, and three supported rectangles.
+     Keep Annotations > Include checked. Leave the default 1/8 resolution.
+  4. Click Create Mosaic HTML, review the report and download the HTML.
+  5. Open it offline in Chrome or Edge. Click ROIs to locate a rectangle
+     or edit its name. Click Layers to hide or show Unclassified.
+  6. To keep edits, choose Save as, leave Update this waypoint checked,
+     then choose Single HTML. The source on OMERO stays unchanged.
+
+Before sharing
+  Labels, descriptions and category names can identify people. Author names
+  are off by default. Hiding a layer still leaves it in the HTML. Uncheck
+  Include under Annotations in Slideport to leave the annotations out.
+  Check the report for unsupported shapes, masks and unavailable metadata.
 
 Try HMS PathViewer image 1917571
   1. Choose Public access and continue.

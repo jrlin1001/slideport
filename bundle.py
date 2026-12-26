@@ -7,14 +7,14 @@ from zipfile import ZipFile, ZIP_DEFLATED
 ROOT = Path(__file__).resolve().parent
 RUNTIME = 'ad4961a479dedbeb7c7d113253f8db1b1935586b73c27488712beec4f2c894e6'
 FILES = ('START HERE.txt','Start Slideport.cmd','servers.txt','README.md','NOTICE.txt','app.py',
-         'story.py','gateway.py','test_slideport.py','test_groups.py','verify_1917571.py','bundle.py','portable.py','viewer.tpl',
+         'story.py','annotations.py','test_annotations.py','verify_1604831.py','gateway.py','test_slideport.py','test_groups.py','verify_1917571.py','bundle.py','portable.py','viewer.tpl',
          'static/app.css','static/app.js','static/index.html','static/mark.svg')
 
 
 def package(runtime, folder):
     if runtime and hashlib.sha256(runtime.read_bytes()).hexdigest() != RUNTIME:
         raise ValueError('Expected the official CPython 3.14.3 Windows x64 embeddable ZIP.')
-    path = folder/('Slideport-1.1-'+('Win64' if runtime else 'Source')+'.zip')
+    path = folder/('Slideport-1.2-'+('Win64' if runtime else 'Source')+'.zip')
     with ZipFile(path,'x',ZIP_DEFLATED) as dest:
         for name in FILES:
             raw = (ROOT/name).read_bytes()

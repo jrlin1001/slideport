@@ -200,7 +200,7 @@ class Client:
         self.private = False
 
     def request(self, path, kind='json', form=None, csrf=None, timeout=40):
-        headers = {'Accept': '*/*', 'User-Agent': 'Slideport/1.1'}
+        headers = {'Accept': '*/*', 'User-Agent': 'Slideport/1.2'}
         body = None
         if form is not None:
             headers.update({'Referer': self.base+'/', 'X-CSRFToken': csrf})
@@ -243,7 +243,7 @@ class Client:
             result = json.loads(raw)
         except ValueError:
             raise Problem('Invalid OMERO JSON response. Check your OMERO.web address.')
-        check(isinstance(result, dict), 'Unexpected OMERO API response.')
+        check(isinstance(result, list if kind == 'rois' else dict), 'Unexpected OMERO API response.')
         return result
 
     def servers(self):

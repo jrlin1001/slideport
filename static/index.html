@@ -40,7 +40,7 @@
 <p class="small" id="host"></p>
 <button class="primary full" id="load">Load image <span>→</span></button>
 </form>
-<button id="pvExample" class="link">PathViewer example · 1917571</button><br><button id="example" class="link">OMERO example · 2163657</button>
+<button id="roiExample" class="link">ROI example · 1604831</button><br><button id="pvExample" class="link">PathViewer example · 1917571</button><br><button id="example" class="link">OMERO example · 2163657</button>
 </div>
 <aside class="art">
 <svg viewBox="0 0 460 245" aria-hidden="true">
@@ -67,6 +67,17 @@
 <label for="title">Story title</label><input id="title" maxlength="160" required>
 <label for="resolution">Output resolution</label><select id="resolution"></select>
 <div class="row" id="planes"><div><label for="z">Z plane</label><input type="number" id="z" min="1"></div><div><label for="t">Time point</label><input type="number" id="t" min="1"></div></div>
+<section id="annotationBox" aria-label="ROI import">
+<div class="row between"><strong>Annotations</strong><label><input type="checkbox" id="includeROIs">Include</label></div>
+<div id="roiStats" class="small"></div>
+<div id="roiOptions">
+<label for="layerBy">Group layers by</label>
+<select id="layerBy"><option value="category">Category</option><option value="single">One OMERO layer</option><option value="author">Author</option></select>
+<label id="authorOption"><input type="checkbox" id="authors">Include author names</label>
+<div id="roiPrivacy" class="small"></div>
+</div>
+<details id="roiWarnings" hidden><summary>Review import issues</summary><div id="roiMessages"></div></details>
+</section>
 <div class="summary"><b id="estimate"></b><p class="small" id="detail"></p></div>
 <button class="primary full" id="create">Create Mosaic HTML <span>→</span></button>
 </div>
@@ -90,18 +101,20 @@
 <p id="counts"></p>
 <button class="secondary" id="cancel">Cancel export</button>
 <div id="done" hidden>
+<div id="roiResult" class="small" role="status"></div>
+<details id="roiReport" hidden><summary>Review annotation report</summary><div id="reportItems"></div></details>
 <form action="/download" method="post" id="save"><input type="hidden" id="ticket" name="ticket"><button class="primary full">Download HTML ↓</button></form>
 <p class="small">Open the downloaded HTML in a browser. Anyone with the file can view the included channels without an OMERO login.</p>
 <button id="edit" class="link">Return to settings</button>
 </div>
 </section>
-<footer><span>Slideport 1.1</span><span>Read-only image access &nbsp; · &nbsp; Local conversion</span></footer>
+<footer><span>Slideport 1.2</span><span>Read-only image access &nbsp; · &nbsp; Local conversion</span></footer>
 </main>
 <dialog id="guide"><button id="dismiss" class="secondary">Close</button><h2>Using Slideport</h2>
 <p>Check the HTTPS server before signing in. Use your OMERO account or an approved temporary password if available. To add a trusted OMERO.web site, edit <code>servers.txt</code> and restart the launcher.</p>
 <p>Open an image link. To try the public HMS example, select public access, then click <b>PathViewer example</b> and <b>Load image</b>.</p>
 <p>Saved PathViewer groups keep their order, marker windows, colors and visibility. Include keeps a marker in the story. On sets its initial visibility. Click Restore saved to undo group edits. Without a saved set, check the suggested assignments. The thumbnail shows the server view. The edited ranges apply during export.</p>
-<p>The HTML contains one resolution, one Z/T plane and compressed display channels. Raw intensities, ROI annotations, saved layouts and camera positions are excluded. Use authorized storage for downloads.</p>
+<p>The HTML contains one resolution, one Z/T plane and compressed display channels. Select Include under Annotations for vector ROIs. Source labels and descriptions travel with the file. Author names are optional. Raster masks, raw intensities, saved layouts and camera positions are excluded. Use authorized storage for downloads.</p>
 <p>Disconnect to clear local temporary files. Idle sessions expire after 20 minutes. Keep the launcher open until the download finishes.</p>
 </dialog>
 </body></html>

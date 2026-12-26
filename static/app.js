@@ -41,6 +41,7 @@ function forget(){
   ticket='';$('ticket').value='';$('user').value='';$('password').value='';
   info=null; rows=[];$('rows').replaceChildren();$('image').value='';$('title').value='';
   $('preview').removeAttribute('src');$('storyname').textContent='';$('session').textContent='Local app';
+  for(const k of ['roiStats','roiMessages','reportItems','roiResult'])$(k).replaceChildren();
   $('sets').replaceChildren();$('metadata').textContent='';$('search').value='';$('counts').textContent='';$('resolution').replaceChildren();
   clearTimeout(timer); generation++; show(0);
 }
@@ -100,11 +101,12 @@ $('login').onsubmit=async e=>{
     if(seq!==generation){api('disconnect',{},r.ticket).catch(()=>{});return;}
     ticket=r.ticket;$('user').value='';$('session').textContent=r.account;
     $('host').textContent='Source server · '+base;
-    $('pvExample').hidden=$('example').hidden=base!==hms;
+    $('roiExample').hidden=$('pvExample').hidden=$('example').hidden=base!==hms;
     show(1);$('image').focus();
   }catch(e){if(seq===generation)error(e.message);}
   finally{if(seq===generation){button.disabled=false;connectLabel();}}
 };
+$('roiExample').onclick=()=>{$('image').value=hms+'/pathviewer/viewer/#?slide=1604831&q_dataset=17116&rotate=0&cgs=54604&x=17404&y=16675&t=0&z=0&zoom=5.727&tabs=SD&c0=1FF00000-FF&c1=100FF000-FF&c2=10000FF0-FF&cg=0,0,0&gc=0';$('load').focus();};
 $('pvExample').onclick=()=>{$('image').value=hms+'/pathviewer/viewer/#?slide=1917571&q_dataset=23166&tabs=VD&cgs=120759&x=18916&y=16110&t=0&z=0&zoom=5.676&rotate=0';$('load').focus();};
 $('example').onclick=()=>{$('image').value=hms+'/webclient/?show=image-2163657';$('load').focus();};
 $('lookup').onsubmit=async e=>{
@@ -125,6 +127,37 @@ $('lookup').onsubmit=async e=>{
   finally{$('load').disabled=false;$('load').textContent='Load image →';}
 };
 $('back').onclick=()=>show(1);
+function showIssues(report,section,list){
+  $(section).open=false;
+  $(section).hidden=!report?.details.length;
+  $(list).replaceChildren();
+  if(!report)return;
+  for(const msg of report.details){
+    const elem=document.createElement('p');elem.textContent=msg;$(list).append(elem);
+  }
+  const extra=report.skipped+report.warnings-report.details.length;
+  if(extra>0)$(list).append(document.createTextNode(extra+' more issues.'));
+}
+function displayAnnotations(s){
+  const include=$('includeROIs');
+  include.disabled=!s.valid;
+  include.checked=s.valid>0;
+  $('authors').checked=false;
+  $('authorOption').hidden=!s.authors;
+  $('layerBy').value='category';
+  $('layerBy').querySelector('[value=author]').disabled=!s.authors;
+  $('roiStats').textContent=s.source==='Unavailable'?'ROI lookup unavailable. Image export is still available.':
+    s.rois+' ROIs · '+s.valid+' supported · '+s.skipped+' skipped'+(s.valid?' · '+Object.entries(s.types).map(([k,v])=>v+' '+k+(v===1?'':'s')).join(', '):'')+' · '+s.source;
+  $('roiPrivacy').textContent=(s.authors?'':'Author information unavailable. ')+
+    (s.unnamed?'Using ROI IDs for '+s.unnamed+' unnamed '+(s.unnamed===1?'shape. ':'shapes. '):'')+
+    'Includes available labels and descriptions for matching planes and channels.';
+  showIssues(s,'roiWarnings','roiMessages');
+  include.onchange=()=>{$('roiOptions').hidden=!include.checked};
+  include.onchange();
+  $('layerBy').onchange=()=>{if($('layerBy').value==='author')$('authors').checked=true};
+  $('authors').onchange=()=>{if(!$('authors').checked&&$('layerBy').value==='author')$('layerBy').value='category'};
+}
+
 function build(){
   const d=info;
   $('title').value=d.name;
@@ -137,6 +170,7 @@ function build(){
     $(key).max=d['n'+key];
     $(key).value=d[key]+1;
   }
+  displayAnnotations(d.roiSummary);
   const sets=d.groupSets, saved=sets.length>0;
   $('grouping').hidden=saved;
   for(const id of ['onHeader','sets','restore'])$(id).hidden=!saved;
@@ -266,7 +300,8 @@ $('editor').addEventListener('input',estimate);
 $('create').onclick=async()=>{
   const seq=generation;
   $('create').disabled=true;error();
-  const data={id:info.id,title:$('title').value,level:+$('resolution').value,z:+$('z').value-1,t:+$('t').value-1,groupSet:$('sets').value||null,channels:selection()};
+  const data={id:info.id,includeROIs:$('includeROIs').checked,
+    roiOptions:{layer:$('layerBy').value,authors:$('authors').checked},title:$('title').value,level:+$('resolution').value,z:+$('z').value-1,t:+$('t').value-1,groupSet:$('sets').value||null,channels:selection()};
   try{
     const state=await api('export',data);
     if(seq!==generation)return;
@@ -283,6 +318,9 @@ function report(s,seq){
   $('progress').max=s.total||1;$('progress').value=s.count;
   $('counts').textContent=s.count+' / '+s.total+' tiles · '+(s.size/1e6).toFixed(1)+' MB received';
   if(s.state==='done'){
+    const r=s.roiReport;
+    $('roiResult').textContent=r?r.imported+' source shapes included · '+r.skipped+' skipped · '+r.copies+' waypoint marks':'Annotations excluded';
+    showIssues(r||info.roiSummary,'roiReport','reportItems');
     $('phase').textContent='Your story is ready';
     $('counts').textContent=s.total+(s.total===1?' tile · ':' tiles · ')+(s.bytes/1e6).toFixed(1)+' MB standalone HTML';
     $('cancel').hidden=true;$('done').hidden=false;$('ticket').value=ticket;return;

@@ -13,6 +13,7 @@ from urllib.parse import parse_qs
 import webbrowser
 
 from gateway import Client, HMS, Problem, check, origin
+from annotations import fetch_rois, summary
 from story import convert, plan, MAX_TILES, dimensions
 
 STATIC = Path(__file__).resolve().parent/'static'
@@ -53,7 +54,8 @@ class Session:
                 self.output.unlink(missing_ok=True)
                 self.update(state='error', message='Canceled.' if self.stop.is_set() else error)
             else:
-                self.update(state='done', phase='Ready', bytes=self.output.stat().st_size)
+                self.update(state='done', phase='Ready', bytes=self.output.stat().st_size,
+                            roiReport=prepared[0].get('SlideportROIReport'))
 
     def command(self, action, data):
         with self.lock:
@@ -67,10 +69,13 @@ class Session:
             check(self.state['state'] != 'running', 'Wait for this export or cancel it first.')
             if action == 'inspect':
                 info = self.client.inspect(data['source'])
+                info['_rois'] = fetch_rois(self.client, info)
                 self.info = info
                 self.output.unlink(missing_ok=True)
                 self.state = dict(state='idle')
-                return info
+                public = {k:v for k,v in info.items() if k!='_rois'}
+                public['roiSummary'] = summary(info['_rois'])
+                return public
             check(self.info and data.get('id') == self.info['id'], 'Load the image again.')
             if action == 'preview':
                 raw = self.client.request(f"/webgateway/render_thumbnail/{self.info['id']}/640/", 'jpeg', timeout=12)
@@ -243,7 +248,7 @@ if __name__ == '__main__':
     except (OSError,Problem,ValueError) as e:
         p.error(str(e))
     with Server(hosts) as server:
-        print('Slideport 1.1    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
+        print('Slideport 1.2    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
         if not args.no_browser:
             webbrowser.open(server.url)
         try:

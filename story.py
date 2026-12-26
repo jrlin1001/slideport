@@ -8,7 +8,8 @@ import struct
 import tempfile
 
 from gateway import Problem, check, number, safe_name
-from portable import portable_payload
+from portable import portable_payload, encode_json, MIB
+from annotations import project
 
 LIMIT = 500_000_000
 MAX_TILES = 4000
@@ -124,6 +125,12 @@ def plan(info, opts):
         story['PathViewerGroupSet'] = selected_set
     if info['mpp']:
         story['PixelsPerMicron'] = 1/(info['mpp']*lev['scale'])
+    if opts.get('includeROIs') is True:
+        data = info.get('_rois')
+        check(data and data['source']!='Unavailable', 'Annotations unavailable. Reload or exclude annotations.')
+        project(story,data,z,t,opts.get('roiOptions',{}))
+        check(len(encode_json(story)) < 8*MIB-512,
+              'Annotations exceed the HTML settings limit. Select fewer groups or exclude annotations.')
     return story, layers, lev, z, t
 
 
