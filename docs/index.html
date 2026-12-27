@@ -1,0 +1,184 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>From OMERO to Mosaic | Slideport 1.3 tutorial</title>
+<meta name="description" content="Use Slideport 1.3 to turn an OMERO or PathViewer link into a standalone Mosaic HTML story. Follow two public HMS examples with annotated regions and saved channel groups.">
+<link rel="icon" href="assets/mark.svg">
+<link rel="stylesheet" href="guide.css">
+<script src="guide.js" defer></script>
+</head>
+<body id="top">
+<header class="wrap bar">
+<a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="36" height="36">Slideport<small>Version 1.3</small></a>
+<nav class="links" aria-label="Resources"><a href="#examples">Examples</a><a class="optional" href="#share">Sharing</a><a href="#help">Help</a><a href="https://github.com/jrlin1001/slideport">GitHub</a></nav>
+</header>
+<main>
+<div class="hero"><div class="wrap">
+<div class="words">
+<div class="kicker">Slideport 1.3 &nbsp; / &nbsp; Conversion guide</div>
+<h1>From OMERO to Mosaic</h1>
+<p>Turn an OMERO or PathViewer image into a single HTML story. Your collaborators can explore channels and annotations offline, without an OMERO account.</p>
+<div class="actions">
+<a class="btn" href="https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows x64</a>
+<a href="#other">macOS &amp; Linux</a>
+</div>
+</div>
+<svg class="art" viewBox="0 0 460 245" aria-hidden="true">
+<defs>
+<pattern id="grid" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="9" cy="9" r=".85" fill="#8fd7d2" opacity=".28"/></pattern>
+<linearGradient id="paper" x2="1" y2="1"><stop stop-color="#255256"/><stop offset="1" stop-color="#102333"/></linearGradient>
+<path id="slide" d="M76 92Q70 88 78 84L260 8Q268 5 275 8L383 54Q390 58 382 62L199 139Q192 142 184 139Z"/>
+<g id="layer"><use href="#slide" stroke="currentColor" fill="url(#paper)" stroke-width="1.5"/><g transform="matrix(1 -.42 1 .42 103 83)"><rect x="4" y="2" width="27" height="87" rx="4" fill="currentColor" opacity=".22"/><path d="M11 15v43m5-43v25" stroke="currentColor" opacity=".85" stroke-width="2"/><g id="cells"/></g></g>
+</defs>
+<rect width="460" height="245" fill="url(#grid)"/>
+<use href="#layer" y="90" color="#aa9aff"/><use href="#layer" y="46" color="#ffac77"/><use href="#layer" color="#6ce5be"/>
+<path d="M75 91v89m311-122v90m-195-7v90" stroke="#d5ece9" stroke-dasharray="3 5" opacity=".65"/>
+</svg>
+</div></div>
+<div class="wrap layout">
+<nav class="rail" aria-label="On this page">
+<div class="title">Walkthrough</div>
+<a href="#examples">Choose an example</a>
+<a href="#connect"><b>01</b>Launch &amp; connect</a>
+<a href="#image"><b>02</b>Load an image</a>
+<a href="#configure"><b>03</b>Configure the story</a>
+<a href="#export"><b>04</b>Export HTML</a>
+<a href="#verify"><b>05</b>Check offline</a>
+<hr>
+<a class="plain" href="#share">Edit &amp; share</a>
+<a class="plain" href="#help">Troubleshooting</a>
+<a class="plain" href="https://github.com/jrlin1001/slideport/releases/tag/v1.3">Release files</a>
+</nav>
+<div class="content">
+<section id="examples">
+<h2>Choose an example</h2>
+<p>Pick a public Harvard Medical School image to follow along. The steps also work with your own slide.</p>
+<div class="cases" aria-label="HMS examples">
+<a id="roi" href="#roi" class="case"><img src="assets/roi-thumb.jpg" alt=""><span><strong>Annotated regions</strong>1604831 · 3 rectangles</span></a>
+<a id="channels" href="#channels" class="case"><img src="assets/groups-thumb.jpg" alt=""><span><strong>PathViewer groups</strong>1917571 · 19 channels</span></a>
+</div>
+<div class="toolbar"><p>Run Slideport on your computer. This tutorial does not connect to OMERO.</p><a href="#connect">Start the walkthrough ↓</a></div>
+</section>
+<section id="connect" class="lesson">
+<h2><span>1</span>Launch Slideport and connect</h2>
+<div class="split">
+<div>
+<ol>
+<li>On Windows, extract the entire ZIP. Double-click <strong>Start Slideport.cmd</strong>. The package includes Python.</li>
+<li>Leave the console open. If the browser does not open, paste the full address printed in the console into Chrome or Edge on the same computer.</li>
+<li>Check that the server is <code>https://omero.hms.harvard.edu</code>. Choose <strong>Public access</strong>, then <strong>Continue with public access</strong>.</li>
+</ol>
+</div>
+<figure><a href="assets/connect.jpg"><img src="assets/connect.jpg" alt="Slideport connection screen with the HMS OMERO.web server selected and Public access highlighted."></a><figcaption>Both examples use public access. Select any screenshot to enlarge it.</figcaption></figure>
+</div>
+<details id="other"><summary>Launch on macOS or Linux</summary><p>Download the <a href="https://github.com/jrlin1001/slideport/archive/refs/tags/v1.3.zip">v1.3 source ZIP</a> and extract it. With Python 3.10 or newer installed, open Terminal in the folder containing <code>app.py</code> and run <code>python3 app.py</code>. Keep Terminal open. No extra Python packages are required.</p></details>
+<details id="private"><summary>Use a private image or another institution’s server</summary>
+<p>For another institution, add its trusted OMERO.web HTTPS address to <code>servers.txt</code>, one address per line, and restart Slideport. Use the server address only, without a path, credentials or a query string.</p>
+<p>In the local app, check the destination before choosing <strong>Sign in</strong>. Choose the correct instance if prompted. Use the OMERO login method your institution provides, including a temporary password if supported. Slideport cannot follow browser SSO or MFA redirects. Keep passwords out of links and configuration files.</p></details>
+</section>
+<section id="image" class="lesson">
+<h2><span>2</span>Load an image</h2>
+<div class="split">
+<div>
+<div class="roi">
+<h3>ROI example · 1604831</h3>
+<p>Click <strong>ROI example · 1604831</strong> below the image field. Slideport fills in the PathViewer link for the three-channel image with three annotated regions.</p>
+<div class="copyline"><button class="btn" type="button" hidden>Copy PathViewer link</button><a href="https://omero.hms.harvard.edu/pathviewer/viewer/#?slide=1604831&amp;q_dataset=17116&amp;rotate=0&amp;cgs=54604&amp;x=17404&amp;y=16675&amp;t=0&amp;z=0&amp;zoom=5.727&amp;tabs=SD&amp;c0=1FF00000-FF&amp;c1=100FF000-FF&amp;c2=10000FF0-FF&amp;cg=0,0,0&amp;gc=0" target="_blank" rel="noopener noreferrer">Open source image</a></div>
+<output aria-live="polite"></output>
+</div>
+<div class="channels">
+<h3>PathViewer example · 1917571</h3>
+<p>Click <strong>PathViewer example · 1917571</strong> below the image field. This link selects the saved group set used to create five waypoints.</p>
+<div class="copyline"><button class="btn" type="button" hidden>Copy PathViewer link</button><a href="https://omero.hms.harvard.edu/pathviewer/viewer/#?slide=1917571&amp;q_dataset=23166&amp;tabs=VD&amp;cgs=120759&amp;x=18916&amp;y=16110&amp;t=0&amp;z=0&amp;zoom=5.676&amp;rotate=0" target="_blank" rel="noopener noreferrer">Open source image</a></div>
+<output aria-live="polite"></output>
+</div>
+<p class="note">Choose <strong>Load image</strong>. Check the thumbnail, image ID and dimensions before proceeding.</p>
+</div>
+<figure class="narrow"><a href="assets/choose.jpg"><img src="assets/choose.jpg" alt="Choose an image form with a PathViewer link, Load image button and three built-in examples."></a><figcaption>Use the example buttons or paste your own link into Image link or ID.</figcaption></figure>
+</div>
+<details id="own"><summary>Which link should I use for my own image?</summary>
+<p>Paste a single OMERO.web, iViewer or PathViewer image link from the connected server, or enter the numeric image ID. For example, <code>2163657</code> loads the built-in OMERO example on HMS.</p>
+<p>For saved PathViewer settings, copy the full URL including the part after <code>#</code>. The <code>cgs</code> value identifies the saved group configuration. A numeric image ID alone may leave several configurations to choose from. Unsaved changes in the source browser may be missing.</p></details>
+</section>
+<section id="configure" class="lesson">
+<h2><span>3</span>Configure the story</h2>
+<div class="split">
+<div>
+<ol>
+<li>Give the story a clear title. Start with the suggested <strong>Output resolution</strong>. Select one Z plane and time point if the controls appear. Use the flip options only if you want a mirrored opening view.</li>
+<li class="roi">Confirm <strong>PathViewer · 54604</strong>. Use <strong>4,351 × 4,169 px</strong> at 1/8 scale. Expect three RGB channels and one waypoint.</li>
+<li class="channels">Confirm <strong>PathViewer · 120759</strong>. Use <strong>1,182 × 1,006 px</strong> at 1/32 scale. Expect 19 channels and five waypoints. Choose 2,364 × 2,013 for a larger file with more detail.</li>
+<li>Check the channel colors and <strong>Min</strong> and <strong>Max</strong> display ranges. Keep the loaded settings to match the saved configuration. Use <strong>Restore saved</strong> to undo changes to a saved group set.</li>
+</ol>
+</div>
+<figure class="roi"><a href="assets/roi-setup.jpg"><img loading="lazy" src="assets/roi-setup.jpg" alt="ROI example configuration showing 1/8 scale, three RGB channels, one waypoint and Include checked under Annotations."></a><figcaption>The ROI example uses red, green and blue with display ranges of 0–255.</figcaption></figure>
+<figure class="channels"><a href="assets/groups-setup.jpg"><img loading="lazy" src="assets/groups-setup.jpg" alt="PathViewer configuration 120759 showing the marker controls and five waypoints."></a><figcaption>Each nonempty group becomes a waypoint. A marker may appear in more than one group.</figcaption></figure>
+</div>
+<div class="split second roi">
+<div><h3>Include the annotated regions</h3>
+<p>Under <strong>Annotations</strong>, keep <strong>Include</strong> checked. Look for <strong>3 supported</strong> and <strong>0 skipped</strong>. Choose <strong>Category</strong> to organize the regions by category, or <strong>One OMERO layer</strong> to keep them together.</p>
+<p>Use <strong>Review import issues</strong> to inspect warnings before exporting. If labels or descriptions should stay private, exclude annotations from the export.</p></div>
+<figure class="narrow"><a href="assets/annotations.jpg"><img loading="lazy" src="assets/annotations.jpg" alt="Annotations panel reporting three rectangles supported and none skipped."></a><figcaption>Unnamed shapes use their OMERO ROI IDs.</figcaption></figure>
+</div>
+<div class="split second channels">
+<div><h3>Keep the saved visibility</h3>
+<p><strong>Include</strong> keeps the marker in that group. <strong>On</strong> controls whether it appears when the group opens. Leave both columns unchanged. <strong>Active</strong> keeps only initially active members and can remove hidden groups.</p>
+<p>Only Default starts with markers visible in this example. All 22 memberships across 19 markers should be retained. The public image returned zero ROIs in this test.</p></div>
+<figure><a href="assets/markers.jpg"><img loading="lazy" src="assets/markers.jpg" alt="Marker list with six Default channels on and the Lymphocytes group reporting zero of five on."></a><figcaption>On and Include serve different purposes. Hidden markers can still travel with the file.</figcaption></figure>
+</div>
+<details><summary>Which source settings and annotations can travel with the file?</summary>
+<p>Slideport exports a single resolution and one Z/T plane using rendered grayscale JPEGs. Keep the original in OMERO for quantitative analysis. The story opens at the full field. Source zoom, pan, rotation, projections and some nonlinear or inverted display settings do not carry over.</p>
+<p>Supported shapes include rectangles, ellipses, polygons, points, lines, polylines and labels. Plane and channel restrictions apply. Some transformed shapes become polygons. Masks and invalid or unsupported shapes are skipped. If the ROI lookup is unavailable, check access before assuming an image has no annotations.</p>
+<p>Author names are excluded by default. Grouping layers by author enables them when available. Text in labels, categories and descriptions may still identify people.</p></details>
+</section>
+<section id="export" class="lesson">
+<h2><span>4</span>Export one HTML file</h2>
+<div class="split">
+<div><ol>
+<li>Check the channel and waypoint totals, then select <strong>Create Mosaic HTML</strong>. Stay connected to OMERO while the tiles download.</li>
+<li>Wait for <strong>Your story is ready</strong>. Review the annotation report for omitted shapes or unexpected changes.</li>
+<li>Click <strong>Download HTML</strong>. Wait for your browser to finish saving before refreshing, loading another image or disconnecting.</li>
+<li>Choose <strong>Disconnect</strong> in Slideport, then press <kbd>Ctrl+C</kbd> in the launcher console.</li>
+</ol></div>
+<figure><a href="assets/export.jpg"><img loading="lazy" src="assets/export.jpg" alt="Completed ROI export reporting 75 tiles, 18.3 MB and three included source shapes above Download HTML."></a><figcaption>The ROI example shown here produced an 18.3 MB file. The five-group example produced 3.8 MB at 1/32 scale. Actual sizes can vary.</figcaption></figure>
+</div>
+</section>
+<section id="verify" class="lesson">
+<h2><span>5</span>Check the story offline</h2>
+<p>Open the downloaded <strong>.html</strong> file in Chrome or Edge. Disconnect from the network and reload it. Confirm that you can still pan, zoom and change channels. Mosaic Viewer 2.6 is embedded in the file.</p>
+<div class="roi second split"><div><h3>Find all three rectangles</h3>
+<p>Open <strong>ROIs</strong> and look for three entries. Use the location control beside a region to find it on the image. Expand its OMERO entry to check the source ROI and shape IDs.</p>
+<p>Open <strong>Layers</strong> to hide and show Unclassified. Hiding a region does not remove its data from the file.</p>
+<div class="links-inline"><a href="assets/regions.jpg" target="_blank" rel="noopener">View the ROI list</a></div></div>
+<figure><a href="assets/roi-viewer.jpg"><img loading="lazy" src="assets/roi-viewer.jpg" alt="The exported Mosaic story showing three blue rectangular annotations on the tissue."></a><figcaption>Image 1604831 with the three source rectangles in the offline viewer.</figcaption></figure>
+</div>
+<div class="channels second split"><div><h3>Test a hidden group</h3>
+<p>Check for <strong>Default, Lymphocytes, Myeloid, Other</strong> and <strong>Unassigned</strong> in order. Select Lymphocytes. The view starts dark because all five markers were saved off.</p>
+<p>Click <strong>All markers off · Show group</strong> or use the eye icons. The signal should appear without downloading anything else.</p>
+<div class="links-inline"><a href="assets/visibility.jpg" target="_blank" rel="noopener">See Show group</a><a href="assets/groups-viewer.jpg" target="_blank" rel="noopener">See Default</a></div></div>
+<figure><a href="assets/lymphocytes.jpg"><img loading="lazy" src="assets/lymphocytes.jpg" alt="Offline Mosaic viewer displaying marker signals after turning on the five Lymphocytes channels."></a><figcaption>Image 1917571 after revealing the Lymphocytes markers.</figcaption></figure>
+</div>
+</section>
+<section id="share">
+<h2>Edit and share a copy</h2>
+<p>Use the Story pencil to update a waypoint before moving on. For a separate copy, choose <strong>Save as</strong>, check <strong>Update this waypoint</strong> and select <strong>Single HTML</strong>. Reopen the new file to confirm your edits. Changes stay in Mosaic and leave the OMERO source unchanged.</p>
+<p class="note"><strong>Check before sharing.</strong> Anyone with this unencrypted HTML can open the included images, hidden markers and embedded annotations. Review titles, image IDs, labels and author information. Share only approved content through an authorized location.</p>
+<p>For a shared project, add the HTML to a dataset in Mosaic Library 1.2.0. Shared Library accepts standalone HTML stories up to 300 MB each.</p>
+<div class="links-inline"><a href="https://jrlin1001.github.io/mosaic-viewer/guide/">Mosaic Viewer guide</a><a href="https://jrlin1001.github.io/mosaic-viewer/library/">Share through Dropbox</a></div>
+</section>
+<section id="help">
+<h2>Troubleshooting</h2>
+<details><summary>Why did my image link fail?</summary><p>Check the server, image permissions and any required VPN. Use the OMERO.web HTTPS address for the same site as the image link. If an institutional login redirects to a browser sign-in page, check <a href="#private">private server setup</a>. Reconnect if the session expired.</p></details>
+<details><summary>Why do I see suggested groups?</summary><p>Check for the original PathViewer link with its <code>cgs</code> value. If several saved sets are available, select the intended set. If there is no saved configuration, review the suggested groups or use the grouping menu. For a missing requested set, verify that your account can read it.</p></details>
+<details><summary>What if the export is too large?</summary><p>Choose a smaller output resolution or include fewer markers. Each export allows up to 4,000 tiles and 500 MB of source JPEGs. Encoding and viewer code make the final HTML larger. Check the actual file size before adding it to a shared library.</p></details>
+<details><summary>Where is the finished story?</summary><p>Check the browser’s downloads. Slideport keeps a temporary copy for the active session. Download it before disconnecting or closing the launcher. If the session is gone, run the export again.</p></details>
+<details><summary>Can I upgrade a Slideport 1.2 HTML file?</summary><p>Launch v1.3 and choose <strong>Upgrade existing Slideport HTML</strong> before connecting. Select the original export. Open the downloaded copy ending in <code>-Slideport-1.3.html</code> and verify it. The upgrade reuses embedded tiles locally. It cannot restore previously removed metadata or browser-only settings.</p></details>
+</section>
+<footer><span>Public examples from <a href="https://omero.hms.harvard.edu/">HMS OMERO</a></span><a href="https://github.com/jrlin1001/slideport/blob/v1.3/README.md">Technical notes</a><a href="#top">Back to top ↑</a></footer>
+</div>
+</div>
+</main>
+</body>
+</html>

@@ -4,6 +4,15 @@ Slideport is an independent local browser app for producing portable Mosaic HTML
 
 Slideport 1.3 embeds Mosaic Viewer 2.6.0 with additional support for OMERO metadata, text labels and PathViewer channel visibility.
 
+## Illustrated conversion tutorial
+
+[Open the Slideport 1.3 walkthrough](https://jrlin1001.github.io/slideport/) or [download the Windows x64 package](https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip). Choose a public HMS example to practice without signing in.
+
+- [Annotated regions · 1604831](https://jrlin1001.github.io/slideport/#roi) shows how to include three rectangles, review the import report and check the original ROI IDs offline.
+- [PathViewer groups · 1917571](https://jrlin1001.github.io/slideport/#channels) shows how to preserve five waypoints and reveal markers that were saved with visibility off.
+
+The tutorial runs in a web browser. Conversion runs in the local Slideport app. To read the guide offline, open [docs/index.html](docs/index.html) in an extracted source checkout and keep its assets alongside it.
+
 ## Launch
 
 - **Windows x64 package** — Extract the ZIP first, then double-click **Start Slideport.cmd**. The package includes the Windows embedded Python runtime and its license.

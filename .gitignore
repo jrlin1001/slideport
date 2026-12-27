@@ -21,3 +21,7 @@ Thumbs.db
 *.jpeg
 *.jpg
 *.log
+
+# Public tutorial and its reviewed UI screenshots
+!docs/index.html
+!docs/assets/*.jpg
