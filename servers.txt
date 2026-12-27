@@ -1,3 +1,0 @@
-# List trusted OMERO.web HTTPS addresses, one per line. Restart Slideport after editing.
-# Only include servers where you are authorized to sign in. Never put passwords here.
-https://omero.hms.harvard.edu
