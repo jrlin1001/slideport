@@ -165,6 +165,7 @@ function build(){
   $('resolution').replaceChildren(...d.levels.map(l=>new Option(fmt(l.width)+' × '+fmt(l.height)+' px'+(l.scale===1?' · Original':' · 1/'+Number(l.scale.toPrecision(4))),l.index)));
   const recommended=d.levels.find(l=>l.width*l.height*d.channels.length<=65000000 && l.count*d.channels.length<=cfg.maxTiles)||d.levels.at(-1);
   $('resolution').value=recommended.index;
+  $('flipH').checked=$('flipV').checked=false;
   $('planes').hidden=d.nz===1&&d.nt===1;
   for(const key of ['z','t']){
     $(key).max=d['n'+key];
@@ -300,7 +301,7 @@ $('editor').addEventListener('input',estimate);
 $('create').onclick=async()=>{
   const seq=generation;
   $('create').disabled=true;error();
-  const data={id:info.id,includeROIs:$('includeROIs').checked,
+  const data={id:info.id,flipH:$('flipH').checked,flipV:$('flipV').checked,includeROIs:$('includeROIs').checked,
     roiOptions:{layer:$('layerBy').value,authors:$('authors').checked},title:$('title').value,level:+$('resolution').value,z:+$('z').value-1,t:+$('t').value-1,groupSet:$('sets').value||null,channels:selection()};
   try{
     const state=await api('export',data);
@@ -339,3 +340,34 @@ show(0);
 api('config').then(r=>{
   cfg=r;$('base').replaceChildren(...r.hosts.map(h=>new Option(h,h)));access(personal);
 }).catch(e=>error(e.message));
+
+// Read the selected story locally. Only the current trusted template is fetched.
+$('upgrade').onclick=()=>$('legacy').click();
+$('legacy').onchange=async()=>{
+  const file=$('legacy').files[0];
+  if(!file)return;
+  const status=$('upgradeStatus');
+  $('upgrade').disabled=true;
+  status.textContent='Checking story settings and image tiles…';
+  try{
+    const response=await fetch('/viewer.tpl');
+    if(!response.ok)throw Error('Cannot load the Slideport viewer. Restart the local app.');
+    const template=await response.text();
+    requireThat(template.split('__PAYLOAD__').length===2,'Invalid Slideport viewer.');
+    const copy=await upgradeFile(file,template,ex=>{
+      requireThat(ex.Images?.length===1 && ex.Channels?.length && ex.Groups?.length &&
+        ex.Stories?.some(s=>s.Waypoints?.length),'Select an embedded Slideport story.');
+    });
+    const link=document.createElement('a');
+    link.download=file.name.replace(/\.html?$/i,'')+'-Slideport-1.3.html';
+    link.href=URL.createObjectURL(copy);
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),60000);
+    status.textContent='Open the downloaded copy to check your annotations. The original file is unchanged.';
+  }catch(e){
+    status.textContent='Upgrade failed. '+e.message;
+  }finally{
+    $('upgrade').disabled=false;
+    $('legacy').value='';
+  }
+};

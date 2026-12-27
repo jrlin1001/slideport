@@ -1,4 +1,4 @@
-"""Verify an unedited Slideport 1.2 story against public HMS image 1604831.
+"""Verify an unedited Slideport 1.3 story against public HMS image 1604831.
 
 The HTML stays on this computer. Only ROI metadata is requested after opening
 the public session. A changed public annotation can cause a mismatch.

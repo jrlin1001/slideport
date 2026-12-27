@@ -200,7 +200,7 @@ class Client:
         self.private = False
 
     def request(self, path, kind='json', form=None, csrf=None, timeout=40):
-        headers = {'Accept': '*/*', 'User-Agent': 'Slideport/1.2'}
+        headers = {'Accept': '*/*', 'User-Agent': 'Slideport/1.3'}
         body = None
         if form is not None:
             headers.update({'Referer': self.base+'/', 'X-CSRFToken': csrf})

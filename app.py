@@ -193,6 +193,16 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host') != self.server.host:
             return self.reply({},403)
+        if self.path in ('/viewer.tpl', '/upgrade.js'):
+            # Share the exact same bounded, local HTML reader with the offline viewer.
+            data = (STATIC.parent / 'viewer.tpl').read_bytes()
+            mime = 'text/plain; charset=utf-8'
+            if self.path == '/upgrade.js':
+                data = data.split(b'// BEGIN SLIDEPORT UPGRADE', 1)[1].split(b'// END SLIDEPORT UPGRADE', 1)[0]
+                mime = 'application/javascript; charset=utf-8'
+            self.headers_for(mime, len(data))
+            self.wfile.write(data)
+            return
         files = {'/':('index.html','text/html; charset=utf-8'),'/app.js':('app.js','application/javascript'),
                  '/app.css':('app.css','text/css'),'/mark.svg':('mark.svg','image/svg+xml')}
         if self.path not in files:
@@ -248,7 +258,7 @@ if __name__ == '__main__':
     except (OSError,Problem,ValueError) as e:
         p.error(str(e))
     with Server(hosts) as server:
-        print('Slideport 1.2    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
+        print('Slideport 1.3    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
         if not args.no_browser:
             webbrowser.open(server.url)
         try:

@@ -111,3 +111,9 @@ dialog p{margin:16px 0 0;overflow-wrap:anywhere}
 #roiReport p,#roiWarnings p{margin:6px 0}
 #roiResult{margin-bottom:14px}
 .editor{align-items:start}
+
+#connection hr{border:0;border-top:1px solid var(--rule);margin:20px 0 16px}
+#upgradeStatus{margin-top:8px}
+#orientation{flex-wrap:wrap;gap:8px 18px;margin-top:14px}
+#orientation label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px}
+#orientation input{width:16px;height:16px;margin:0;accent-color:var(--teal)}

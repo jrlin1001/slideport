@@ -1,6 +1,8 @@
-# Slideport 1.2
+# Slideport 1.3
 
 Slideport is an independent local browser app for producing portable Mosaic HTML stories from OMERO.web and PathViewer image links. It runs without an installed copy of Mosaic Viewer or Library. It does not open a Library catalog, modify Mosaic or change images or annotations on OMERO.
+
+Slideport 1.3 embeds Mosaic Viewer 2.6.0 with additional support for OMERO metadata, text labels and PathViewer channel visibility.
 
 ## Launch
 
@@ -18,6 +20,22 @@ Slideport is an independent local browser app for producing portable Mosaic HTML
 6. Click **Create Mosaic HTML** and wait for all tiles to finish. **Cancel export** stops after in-flight requests finish. Download the file before starting another export, loading another image, refreshing or disconnecting. The browser chooses the destination and handles filename conflicts.
 7. Open the downloaded HTML in a recent Chrome or Edge browser. Turn off networking to verify portability. Use Mosaic's built-in tools to refine the story. Disconnect in Slideport, then stop the launcher with Ctrl+C.
 
+## Upgrade an existing Slideport story
+
+1. Launch Slideport. Before connecting, choose **Upgrade existing Slideport HTML** and select an original embedded HTML export. No OMERO account or connection is needed.
+2. Open the new **-Slideport-1.3.html** copy. Verify your groups and annotations before distributing it. The browser reads the selected file locally and reuses its original embedded tile blocks. It does not run scripts from the selected file.
+3. Keep the original. The upgrade reads saved HTML content only. Save any browser-local changes into a copy using the old viewer first. An upgrade cannot recover IDs, descriptions or vertices already discarded by another editor.
+
+Use Slideport for this upgrade. A generic Mosaic 2.6 viewer does not understand the older Slideport vector format or all PathViewer visibility settings. The embedded viewer in new Slideport exports also supports **Open → Upgrade Mosaic HTML**.
+
+## Count, measure and flip in the exported viewer
+
+- **D** adds points until **Esc**. Choose a layer and category before clicking. In **ROIs**, expand the count to export a summary CSV. Totals include hidden points on this waypoint. Repeated marks in separate waypoints are separate entries.
+- **I** measures a straight line. **T** traces an open path. Click each bend and press **Enter** to finish. Use **G** to drag a vertex or segment and **V** to pan. Set numbering, marker style, width and arrowheads in **Point and line options**.
+- Check calibration in **Studio**. Distances sum the path segments and use µm or mm when calibrated, otherwise viewer pixels. The export accounts for downsampling. The preview is compressed and may be reduced in resolution.
+- Set **Flip horizontally** or **Flip vertically** when creating a story, or press **Shift+H** or **Shift+V** inside the viewer. Flips follow screen axes after rotation. **Shift+0** resets orientation. Use the rotation panel to save orientation only or apply it across all waypoints. Use the Story pencil to save annotations too.
+- Use **Save as → Single HTML** to carry source metadata, labels, rendering and new marks together. CSV and GeoJSON exchange geometry in the original image coordinate system. External software may discard styles and custom fields.
+
 ## Import and review ROIs
 
 Slideport reads the image's vector annotations on **Load image**. It first requests the paginated OMERO JSON ROI list. If that fails, it tries WebGateway with the same session. An unavailable lookup is distinct from an empty result. Image export remains available either way.
@@ -30,10 +48,11 @@ Slideport reads the image's vector annotations on **Load image**. It first reque
 | Source | In the standalone HTML |
 | --- | --- |
 | Rectangle, ellipse, polygon | Mosaic area ROI. Rotated or sheared rectangles become polygons. Rotated or sheared ellipses use 128 polygon vertices and generate a warning. |
-| Point, label, line, arrow, polyline | Embedded Slideport viewer vectors. Marker size and typography can differ. CSV and GeoJSON exports include area ROIs only. Other viewers may display these vectors differently. |
+| Point, line, polyline | Native Mosaic paths. Source IDs, labels, descriptions and style fields remain attached in the HTML. Start and end arrowheads are preserved. Geometry can be exported in CSV, GeoJSON and QuPath GeoJSON. |
+| Label | Slideport text annotation. Kept in the HTML and excluded from coordinate exchange. Typography may differ from OMERO. |
 | Raster mask, unknown type, invalid geometry | Skipped and reported. Separate analysis tables, files, custom XML and other non-shape annotations are outside the import. |
 
-The importer applies the source affine transform, then divides both coordinates by the output height times the downsample factor. This matches Mosaic's image-height convention and preserves the original pixel frame for area export. A shape with a Z or T restriction must match the selected plane. Channel-specific marks go to waypoints containing that channel, even if the channel starts hidden. Unrestricted marks go to every waypoint. Turning a channel on or off does not hide its marks.
+The importer applies the source affine transform, then divides both coordinates by the output height times the downsample factor. This matches Mosaic's image-height convention and preserves the original pixel frame for coordinate export. A shape with a Z or T restriction must match the selected plane. Channel-specific marks go to waypoints containing that channel, even if the channel starts hidden. Unrestricted marks go to every waypoint. Turning a channel on or off does not hide its marks.
 
 Large imports are limited to 10,000 ROIs and shapes, 200,000 vertices and an 8 MiB story settings area. Repeated waypoint copies count toward the settings size. Reduce the number of groups or exclude annotations if the export is too large.
 
@@ -101,10 +120,21 @@ Windows x64 package
 
     runtime\python.exe verify_1917571.py "C:\path\to\story.html"
 
+## Slideport 1.3 verification
+
+The public HMS examples were tested through the local browser app in Chromium. For each image, checks covered a new export, a local upgrade of a 1.2 export, and an offline save and reopen with new marks and flips.
+
+| Image | Configuration | Checks |
+| --- | --- | --- |
+| 1604831 | 54604 at 1/8 | Three RGB memberships, three rectangle ROI and shape IDs, coordinates, colors, stroke widths, fill and opacity. All 75 JPEG tiles matched the source downloads. |
+| 1917571 | 120759 at 1/16 | Five channel groups, 19 channels and 22 memberships. Names, order, display windows, colors and visibility matched, including the groups with every marker off. All 114 JPEG tiles matched. The public ROI endpoint returned an empty list. |
+
+For point, line, polyline and label coverage, run **python viewer_smoke.py** after installing Playwright and Chromium in a development environment. This optional test uses synthetic data and verifies migration, source metadata, calibrated distances, coordinate exchange, flips, group visibility and offline re-saving. End users do not need Playwright.
+
 ## Development and references
 
 Run **python3 -m unittest -v** for offline transport, conversion and loopback tests. Build the Windows package with **python3 bundle.py --runtime PATH_TO_PYTHON_EMBED_ZIP**. Running **python3 bundle.py** creates a source ZIP only.
 
 - [OMERO.insight](https://github.com/ome/omero-insight) informed the server selection, credential handling and login error flow. See [LoginServiceImpl](https://github.com/ome/omero-insight/blob/master/src/main/java/org/openmicroscopy/shoola/env/data/login/LoginServiceImpl.java) and [UserCredentials](https://github.com/ome/omero-insight/blob/master/src/main/java/org/openmicroscopy/shoola/env/data/login/UserCredentials.java). Slideport uses HTTPS and needs no Java or Ice runtime.
 - [OMERO JSON API](https://omero.readthedocs.io/en/stable/developers/json-api.html) supplies discovery, CSRF and session login. [OMERO.web](https://github.com/ome/omero-web) WebGateway supplies metadata and image rendering. [PathViewer API](https://omero.hms.harvard.edu/static/pathviewer/docs/api.html) documents image links.
-- [Mosaic Viewer 2.5.0](https://github.com/jrlin1001/mosaic-viewer/tree/1512c54101bf62db71987072cbebc6cbedcb6b0d) supplies portable.py and the base for viewer.tpl. This independent package adds vector ROI rendering, annotation metadata editing, visibility handling and a Show group button to the embedded template. Reader notices are embedded in the template. The package contains no sample tissue data.
+- [Mosaic Viewer 2.6.0](https://github.com/jrlin1001/mosaic-viewer/tree/v2.6.0) supplies portable.py and the base for viewer.tpl. This independent package adds vector ROI rendering, annotation metadata editing, visibility handling and a Show group button to the embedded template. Reader notices are embedded in the template. The package contains no sample tissue data.

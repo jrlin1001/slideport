@@ -49,10 +49,24 @@ class AnnotationTests(unittest.TestCase):
             self.assertEqual(m['omero']['label'], 'Area A')
             self.assertEqual(m['omero']['opacity'], .2)
             self.assertEqual(m['omero']['alpha'], .5)
-            self.assertEqual(len(w['Arrows']), 4)
-            self.assertTrue(w['Arrows'][0]['MosaicVector']['start'])
-            self.assertTrue(w['Arrows'][1]['MosaicVector']['end'])
-            self.assertEqual(w['Arrows'][3]['Text'], 'Lymphocytes')
+            paths = w['MosaicPaths']
+            self.assertEqual([p['type'] for p in paths], ['polyline','line','point'])
+            self.assertEqual([p['omero']['shape'] for p in paths], ['4','5','6'])
+            self.assertEqual(paths[0]['points'], [[1/7,2/7],[3/7,2/7],[4/7,4/7]])
+            self.assertTrue(paths[0]['omero']['start'])
+            self.assertTrue(paths[1]['omero']['end'] and paths[1]['head'])
+            self.assertEqual(paths[2]['points'], [[2/7,4/7]])
+            self.assertEqual(w['MosaicMarkOrder'], ['box','ellipse','polygon','polyline','line','point','arrow'])
+            self.assertEqual(len(w['Arrows']), 1)
+            self.assertEqual(w['Arrows'][0]['Text'], 'Lymphocytes')
+
+    def test_orientation(self):
+        ex = self.story(sample_shapes(), flipH=True, flipV=True)
+        self.assertTrue(ex['MosaicFlipH'] and ex['MosaicFlipV'])
+        self.assertEqual(ex['Stories'], self.story(sample_shapes())['Stories'])
+        self.assertEqual(ex['PixelsPerMicron'], 2)
+        with self.assertRaises(Problem):
+            self.story([], flipH='false')
 
     def test_layers(self):
         opts = dict(layer='author', authors=True)
@@ -70,7 +84,7 @@ class AnnotationTests(unittest.TestCase):
         self.assertNotIn('SlideportROIReport', ex)
         self.assertNotIn('Field A', json.dumps(ex))
         for w in ex['Stories'][0]['Waypoints']:
-            self.assertFalse(w['Arrows'] or w['Overlays'])
+            self.assertFalse(w['Arrows'] or w['Overlays'] or w.get('MosaicPaths'))
             self.assertNotIn('MosaicRegionInfo', w)
 
     def test_json_pagination_and_native_style(self):

@@ -292,7 +292,7 @@ def project(story, data, z, t, options):
                               'opacity','width','start','end','z','t','c')}
         meta['originalCategory']=cat
         typ=m['form']
-        if typ not in ('box','ellipse','polygon'):
+        if typ == 'label':
             meta['vertices']=pts
         weight+=len(targets)*(len(json.dumps(meta))+len(pts)*36+200)
         check(weight<=14_000_000, 'Too many ROI copies. Export fewer channel groups or exclude annotations.')
@@ -307,11 +307,17 @@ def project(story, data, z, t, options):
                     wp.setdefault('MosaicEllipses',[]).append(dict(x=x,y=y,u=u,v=v))
                 else:
                     wp.setdefault('MosaicPolygons',[]).append(pts)
+            elif typ in ('point', 'line', 'polyline'):
+                # Retain source identity and style separately from the editable geometry.
+                wp.setdefault('MosaicPaths', []).append(dict(
+                    type=typ, points=pts, name=m['name'], category=cat, layer=layer, author=who,
+                    marker='dot', size=4, weight=m['width'], opacity=100*m['alpha'],
+                    head=m['end'], label=True, omero=meta))
             else:
                 wp['Arrows'].append(dict(MosaicTail=[x,y],Point=[u,v],MosaicLayer=layer,MosaicAuthor=who,
                     MosaicCategory=cat,MosaicName=m['name'],MosaicVector=meta,Text=m['label'],
                     Angle=math.degrees(math.atan2(v-y,u-x)),HideArrow=not m['end']))
-            wp.setdefault('MosaicMarkOrder',[]).append(typ if typ in ('box','ellipse','polygon') else 'arrow')
+            wp.setdefault('MosaicMarkOrder',[]).append('arrow' if typ == 'label' else typ)
             report['copies']+=1
         report['imported']+=1
     story['MosaicCategories']=[dict(name=name,color=color) for name,color in palette.items()]

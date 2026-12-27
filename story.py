@@ -1,4 +1,4 @@
-"""Single-plane, single-resolution offline Mosaic 2.5 story writer."""
+"""Single-plane, single-resolution offline Mosaic 2.6 story writer."""
 from base64 import b64encode
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -121,6 +121,11 @@ def plan(info, opts):
                  Images=[dict(Name=title,Path='images',Width=w,Height=h,MaxLevel=0,TileSize=[info['tw'],info['th']])],
                  Channels=planes, Groups=list(groups.values()), Stories=[dict(Name=title,Waypoints=views)],
                  MosaicStart=list(groups).index(max(active,key=active.get)), MosaicExtensions={})
+    story.update(SlideportVersion='1.3', OMEROImageID=info['id'])
+    for option, key in [('flipH','MosaicFlipH'), ('flipV','MosaicFlipV')]:
+        flip = opts.get(option, False)
+        check(type(flip) is bool, 'Invalid flip option.')
+        story[key] = flip
     if saved:
         story['PathViewerGroupSet'] = selected_set
     if info['mpp']:

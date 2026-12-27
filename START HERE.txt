@@ -1,4 +1,4 @@
-SLIDEPORT 1.2    |    OMERO / PathViewer to Mosaic HTML
+SLIDEPORT 1.3    |    OMERO / PathViewer to Mosaic HTML
 
 Windows x64
   1. Extract the complete Windows ZIP to a local folder.
@@ -8,6 +8,18 @@ Windows x64
 Source package on macOS or Linux
   Open a terminal in the extracted Slideport folder and run python3 app.py
   Requires Python 3.10+ and a modern browser. No pip install is required.
+
+Upgrade an existing story
+  Click Upgrade existing Slideport HTML before connecting. Select the original
+  HTML exported by Slideport. Open the downloaded copy in Chrome or Edge.
+  The file stays local. Browser-only settings are not copied. The upgrade
+  cannot recover annotation details removed by another editor.
+
+Viewer shortcuts
+  D counts points. Esc stops. Drag with I to measure a line. Press T and
+  click each bend for a path. Enter finishes it. G moves points and vertices.
+  Shift+H and Shift+V mirror the view. Shift+0 resets rotation and flips.
+  Use the Story pencil to save marks and orientation before switching views.
 
 Try the annotated HMS slide
   1. Choose the HMS server and Public access, then continue.
