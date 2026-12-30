@@ -117,3 +117,8 @@ dialog p{margin:16px 0 0;overflow-wrap:anywhere}
 #orientation{flex-wrap:wrap;gap:8px 18px;margin-top:14px}
 #orientation label{display:flex;align-items:center;gap:6px;margin:0;font-size:13px}
 #orientation input{width:16px;height:16px;margin:0;accent-color:var(--teal)}
+.sources{display:grid;gap:7px;margin:18px 0 22px}
+.sources a{display:grid;grid-template-columns:1fr auto;row-gap:3px;align-items:center;padding:10px 15px;border-radius:10px;color:var(--teal);border:1px solid var(--rule);text-decoration:none}
+.sources a:after{content:'→';grid-area:1/2/3;font-size:20px}
+.sources small{color:var(--gray);grid-column:1;font-size:13px}
+.sources a:is(:hover,:focus-visible){background:#eef9f5;border-color:var(--teal)}

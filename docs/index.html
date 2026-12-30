@@ -3,26 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>From OMERO to Mosaic | Slideport 1.3 tutorial</title>
-<meta name="description" content="Use Slideport 1.3 to turn an OMERO or PathViewer link into a standalone Mosaic HTML story. Follow two public HMS examples with annotated regions and saved channel groups.">
+<title>Slideport | Microscopy image and story converter for Mosaic</title>
+<meta name="description" content="Convert OME-TIFF, SVS, QPTIFF, VSI, local images, Minerva stories and OMERO or PathViewer links into interactive, offline Mosaic HTML with Slideport 1.4.">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="guide.css">
 <script src="guide.js" defer></script>
 </head>
 <body id="top">
 <header class="wrap bar">
-<a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="36" height="36">Slideport<small>Version 1.3</small></a>
-<nav class="links" aria-label="Resources"><a href="#examples">Examples</a><a class="optional" href="#share">Sharing</a><a href="#help">Help</a><a href="https://github.com/jrlin1001/slideport">GitHub</a></nav>
+<a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="36" height="36">Slideport<small>Version 1.4</small></a>
+<nav class="links" aria-label="Resources"><a href="#sources">Sources</a><a class="optional" href="#share">Sharing</a><a href="#help">Help</a><a href="https://github.com/jrlin1001/slideport">GitHub</a></nav>
 </header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="words">
-<div class="kicker">Slideport 1.3 &nbsp; / &nbsp; Conversion guide</div>
-<h1>From OMERO to Mosaic</h1>
-<p>Turn an OMERO or PathViewer image into a single HTML story. Your collaborators can explore channels and annotations offline, without an OMERO account.</p>
+<div class="kicker">Slideport 1.4 &nbsp; / &nbsp; Microscopy image converter</div>
+<h1>Turn microscopy images into Mosaic stories</h1>
+<p>Start with local files, whole-slide scans, Minerva stories or OMERO links. Share one HTML file that collaborators can explore offline in their browser.</p>
 <div class="actions">
-<a class="btn" href="https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows x64</a>
+<a class="btn" href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows x64</a>
 <a href="#other">macOS &amp; Linux</a>
+<a href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt">Quick start (.txt)</a>
 </div>
 </div>
 <svg class="art" viewBox="0 0 460 245" aria-hidden="true">
@@ -39,22 +40,129 @@
 </div></div>
 <div class="wrap layout">
 <nav class="rail" aria-label="On this page">
-<div class="title">Walkthrough</div>
-<a href="#examples">Choose an example</a>
-<a href="#connect"><b>01</b>Launch &amp; connect</a>
-<a href="#image"><b>02</b>Load an image</a>
-<a href="#configure"><b>03</b>Configure the story</a>
-<a href="#export"><b>04</b>Export HTML</a>
-<a href="#verify"><b>05</b>Check offline</a>
+<div class="title">Conversion guide</div>
+<a href="#sources">Choose a source</a>
+<a href="#launch">Launch Slideport</a>
 <hr>
-<a class="plain" href="#share">Edit &amp; share</a>
+<a href="#local">Local images</a>
+<a href="#slides">Scanner slides</a>
+<a href="#folders">Folders</a>
+<a href="#minerva">Minerva stories</a>
+<a href="#save">Save a copy</a>
+<a href="#examples">OMERO / PathViewer</a>
+<hr>
+<a class="plain" href="#share">Save &amp; share</a>
 <a class="plain" href="#help">Troubleshooting</a>
-<a class="plain" href="https://github.com/jrlin1001/slideport/releases/tag/v1.3">Release files</a>
+<a class="plain" href="https://github.com/jrlin1001/slideport/releases/tag/v1.4">Release files ↗</a>
 </nav>
 <div class="content">
+<section id="sources">
+<h2>What are you starting with?</h2>
+<p><a href="#launch">Launch Slideport</a> on your computer, then choose a guide below.</p>
+<div class="routes">
+<a href="#local"><strong>Local images</strong><span>OME-TIFF, PNG, JPEG or WebP</span></a>
+<a href="#slides"><strong>Scanner slides</strong><span>Aperio SVS, QPTIFF or Olympus VSI</span></a>
+<a href="#folders"><strong>A folder</strong><span>Images and exhibits in subfolders</span></a>
+<a href="#minerva"><strong>A Minerva story</strong><span>Public URL, local folder, ZIP or Author project</span></a>
+<a href="#examples"><strong>OMERO or PathViewer</strong><span>Server links, saved groups and annotations</span></a>
+<a href="#share"><strong>A finished Mosaic story</strong><span>Open, verify and share an HTML file</span></a>
+</div>
+</section>
+<section class="lesson" id="launch">
+<h2>Launch Slideport</h2>
+<div class="split">
+<div>
+<ol>
+<li>On Windows, <a href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip">download the x64 package</a>. Extract the entire ZIP. It includes Python, the scanner readers and <strong>START HERE.txt</strong>.</li>
+<li>Double-click <strong>Start Slideport.cmd</strong>. Keep the console open. If needed, paste the printed address beginning with <code>http://127.0.0.1</code> into Chrome or Edge on that computer.</li>
+<li>Choose a source. You can import local files or public Minerva stories without an OMERO account.</li>
+</ol>
+<p class="note">Received a finished HTML story? Open it directly in your browser and <a href="#share">check the copy</a>. You can skip installation.</p>
+</div>
+<figure><a href="assets/start14.jpg"><img src="assets/start14.jpg" alt="Slideport 1.4 start screen with Minerva story, Local files and Import folder above the OMERO connection form."></a><figcaption>Choose the source that matches your data. Select any screenshot to enlarge it.</figcaption></figure>
+</div>
+<details id="other"><summary>Launch on macOS or Linux</summary>
+<p>Extract the <a href="https://github.com/jrlin1001/slideport/archive/refs/tags/v1.4.zip">v1.4 source ZIP</a>. Open Terminal in the directory containing <code>app.py</code>. With Python 3.10 or newer, run <code>python3 app.py</code>. Keep Terminal open.</p>
+<p>For SVS, QPTIFF or VSI, use a Python 3.12 virtual environment. Before starting Slideport, run <code>python3 -m pip install -r requirements-slides.txt</code> in that environment.</p></details>
+</section>
+<section class="lesson" id="local">
+<h2>Build a story from local images</h2>
+<div class="split"><div>
+<h3>OME-TIFF</h3>
+<ol>
+<li>Select <strong>Local files → Choose files</strong> and open the OME-TIFF. Check the image dimensions and pixel size. Leave the scale blank if it is unknown.</li>
+<li>Select the channels you want. Check each marker name and color. Use <strong>Region and contrast</strong> to specify a crop in source pixels, or <strong>Preview histogram</strong> to inspect the intensity range.</li>
+<li>Choose <strong>Create story</strong>. Inspect the channels in Mosaic, then <a href="#save">save an offline copy</a>.</li>
+</ol>
+</div>
+<figure class="narrow"><a href="assets/ome14.jpg"><img loading="lazy" src="assets/ome14.jpg" alt="OME-TIFF setup with CD3 and CD8, region coordinates, color controls and histogram preview."></a><figcaption>Two example markers. Keep the original OME-TIFF for quantitative analysis.</figcaption></figure>
+</div>
+<details><summary>Which OME-TIFF files are supported?</summary><p>Use a single file with OME metadata, 8- or 16-bit unsigned grayscale planes, one Z plane and one time point. Slideport reads the first series. For a plain TIFF or interleaved RGB TIFF, first export a compatible planar OME-TIFF or a rendered PNG.</p></details>
+<h3 class="second">PNG, JPEG or WebP</h3>
+<p>Select one image for a color view. For separate channels, select multiple registered images of the same dimensions and choose <strong>Combine as aligned channels</strong>. Set the title and pixel size if known, then select <strong>Create story</strong>.</p>
+</section>
+<section class="lesson" id="slides">
+<h2>Convert a whole slide or a selected region</h2>
+<div class="split"><div>
+<ol>
+<li>Choose <strong>Local files → Choose files</strong> for SVS, QPTIFF or self-contained VSI. For external Olympus pixels, follow the <a href="#vsi">folder instructions</a> below.</li>
+<li>Select the scene, Z slice and time point. Z and time start at zero. Keep the suggested reduction for an overview. For fine detail, enter a smaller X, Y, width and height region and set <strong>Downsample by</strong> to 1.</li>
+<li>Use <strong>Keep RGB colors</strong> for 8-bit, three-channel brightfield slides. Leave it off for independent fluorescence markers.</li>
+<li>Choose <strong>Continue</strong>, review the scale and channel labels, then <strong>Create story</strong> and <a href="#save">save the result</a>.</li>
+</ol>
+</div>
+<figure class="narrow"><a href="assets/scanner14.jpg"><img loading="lazy" src="assets/scanner14.jpg" alt="Choose a slide region dialog with scene, X, Y, dimensions, Z, time and downsampling controls."></a><figcaption>Synthetic QPTIFF example with DAPI and CD45 as independent channels.</figcaption></figure>
+</div>
+<p class="note">Check the output against the source slide. Scanner annotations, vendor display presets and additional planes are omitted. The reader was tested with a real Aperio SVS and synthetic QPTIFF data.</p>
+</section>
+<section class="lesson" id="folders">
+<h2>Find images and exhibits in a folder</h2>
+<div class="split"><div>
+<ol>
+<li>Select <strong>Import folder</strong> on the start screen. In the import dialog, click <strong>Import folder</strong> and choose the top-level directory.</li>
+<li>Filter by name or folder. Select an image, ZIP or Minerva exhibit. A single match opens automatically.</li>
+<li>Finish the conversion and save it. Select <strong>Open</strong> to return to the list and choose another item. Slideport converts one story at a time.</li>
+</ol>
+</div>
+<figure class="narrow"><a href="assets/folder14.jpg"><img loading="lazy" src="assets/folder14.jpg" alt="Folder results with six sources including a nested exhibit.json and local scanner slides."></a><figcaption>Use the search box to narrow the results by path.</figcaption></figure>
+</div>
+<h3 class="second" id="vsi">Olympus VSI companion files</h3>
+<p>Keep <code>slide.vsi</code> beside the matching <code>_slide_</code> folder, including files such as <code>_slide_/stack1/frame_t.ets</code>. Select their common parent so Slideport can find both. Preserve the original names.</p>
+<p>Native Olympus data with external ETS files still needs validation. Confirm the expected full-resolution dimensions and channels before sharing. If a slide fails, export it as a planar OME-TIFF.</p>
+</section>
+<section class="lesson" id="minerva">
+<h2>Convert a Minerva story</h2>
+<div class="split"><div>
+<h3>Try the public XT344 kidney story</h3>
+<p>Use this link to practice saving a small offline copy with the original shared view.</p>
+<div class="copyline"><button class="btn" type="button" hidden>Copy XT344 link</button><a href="https://s3.us-east-1.amazonaws.com/www.cycif.org/karadagi-hirose-2026/214_Kidney_Xenotransplant_NHP/XT344/index.html#s=0#w=0#g=4#m=-1#a=-100_-100#v=0.7_0.4997_0.5#o=-100_-100_1_1#p=Q#r=100" target="_blank" rel="noopener noreferrer">Open original story</a></div>
+<output aria-live="polite"></output>
+<ol class="second">
+<li>In Slideport, choose <strong>Minerva story</strong>. Paste the entire link into <strong>Public Minerva story URL</strong> and click <strong>Fetch story</strong>.</li>
+<li>Check the title, tile host and opening group. Select <strong>Make offline copy</strong>. The streaming option needs an internet connection.</li>
+<li>Choose <strong>951 × 951 px</strong> for a quick test, then <strong>Download tiles</strong>. Wait until Mosaic opens. Choose a larger size later for finer detail.</li>
+<li>Use <a href="#save">Save as → Single HTML</a>. Reopen offline and check for 15 layers, 7 groups and 8 waypoints. The link opens at <strong>Overview</strong>.</li>
+</ol></div>
+<figure><a href="assets/xt34414.jpg"><img loading="lazy" src="assets/xt34414.jpg" alt="Make offline copy with the XT344 resolution set to 951 by 951 pixels and 15 tiles."></a><figcaption>The smallest XT344 preview keeps the field of view and reduces spatial detail. The source remains on CyCIF.</figcaption></figure>
+</div>
+<h3 class="second">Already have the story locally?</h3>
+<ul>
+<li><strong>Folder</strong> — Choose <strong>Import folder</strong> and include the exhibit.json or supported index.html with its tile subfolders.</li>
+<li><strong>ZIP</strong> — Choose <strong>Minerva story → Open ZIP</strong> for one exhibit.json and its tiles. Review the warnings, then select <strong>Open in Mosaic</strong>.</li>
+<li><strong>Minerva Author</strong> — Choose <strong>Minerva Author</strong> and pair the project JSON with the original OME-TIFF.</li>
+</ul>
+<p class="note">Use a single-image exhibit. Masks, linked plots and audio are omitted. A configuration file alone does not contain the image tiles.</p>
+</section>
+<section id="save" class="lesson">
+<h2>Save a portable copy</h2>
+<p>After importing a file, folder or Minerva story, select <strong>Save as</strong> in Mosaic. Give the export a title and choose a format.</p>
+<ul><li><strong>Single HTML</strong> embeds up to 500 MB of tiles. Encoding increases the final file size. The recipient opens one file.</li>
+<li><strong>ZIP package</strong> supports up to 1 GB of images and fewer than 65,000 tiles. Extract the entire archive, keep the folders together and open <code>index.html</code>.</li></ul>
+<p class="note">Wait for the download to finish. <a href="#share">Check the file offline and share it</a>. OMERO uses a separate export screen, shown next.</p>
+</section>
 <section id="examples">
-<h2>Choose an example</h2>
-<p>Pick a public Harvard Medical School image to follow along. The steps also work with your own slide.</p>
+<h2>Convert an OMERO or PathViewer image</h2>
+<p>Choose a public Harvard Medical School example to follow the five steps below, or use your own server and image.</p>
 <div class="cases" aria-label="HMS examples">
 <a id="roi" href="#roi" class="case"><img src="assets/roi-thumb.jpg" alt=""><span><strong>Annotated regions</strong>1604831 · 3 rectangles</span></a>
 <a id="channels" href="#channels" class="case"><img src="assets/groups-thumb.jpg" alt=""><span><strong>PathViewer groups</strong>1917571 · 19 channels</span></a>
@@ -66,14 +174,13 @@
 <div class="split">
 <div>
 <ol>
-<li>On Windows, extract the entire ZIP. Double-click <strong>Start Slideport.cmd</strong>. The package includes Python.</li>
+<li><a href="#launch">Launch Slideport</a> and find <strong>OMERO / PathViewer</strong> below the local import options.</li>
 <li>Leave the console open. If the browser does not open, paste the full address printed in the console into Chrome or Edge on the same computer.</li>
 <li>Check that the server is <code>https://omero.hms.harvard.edu</code>. Choose <strong>Public access</strong>, then <strong>Continue with public access</strong>.</li>
 </ol>
 </div>
-<figure><a href="assets/connect.jpg"><img src="assets/connect.jpg" alt="Slideport connection screen with the HMS OMERO.web server selected and Public access highlighted."></a><figcaption>Both examples use public access. Select any screenshot to enlarge it.</figcaption></figure>
+<figure><a href="assets/start14.jpg"><img src="assets/start14.jpg" alt="Slideport connection screen with the HMS OMERO.web server selected and Public access highlighted."></a><figcaption>Both examples use public access. Select any screenshot to enlarge it.</figcaption></figure>
 </div>
-<details id="other"><summary>Launch on macOS or Linux</summary><p>Download the <a href="https://github.com/jrlin1001/slideport/archive/refs/tags/v1.3.zip">v1.3 source ZIP</a> and extract it. With Python 3.10 or newer installed, open Terminal in the folder containing <code>app.py</code> and run <code>python3 app.py</code>. Keep Terminal open. No extra Python packages are required.</p></details>
 <details id="private"><summary>Use a private image or another institution’s server</summary>
 <p>For another institution, add its trusted OMERO.web HTTPS address to <code>servers.txt</code>, one address per line, and restart Slideport. Use the server address only, without a path, credentials or a query string.</p>
 <p>In the local app, check the destination before choosing <strong>Sign in</strong>. Choose the correct instance if prompted. Use the OMERO login method your institution provides, including a temporary password if supported. Slideport cannot follow browser SSO or MFA redirects. Keep passwords out of links and configuration files.</p></details>
@@ -162,21 +269,25 @@
 </div>
 </section>
 <section id="share">
-<h2>Edit and share a copy</h2>
-<p>Use the Story pencil to update a waypoint before moving on. For a separate copy, choose <strong>Save as</strong>, check <strong>Update this waypoint</strong> and select <strong>Single HTML</strong>. Reopen the new file to confirm your edits. Changes stay in Mosaic and leave the OMERO source unchanged.</p>
+<h2>Check and share a finished story</h2>
+<p>Download the complete HTML file and open it in Chrome or Edge. Turn off networking and reload. Check the title, scale, channel colors, waypoints and any annotations. For ZIP, repeat this check from the extracted folder.</p>
+<p>Use the Story pencil to update a waypoint before moving on. For a separate copy, choose <strong>Save as</strong>, check <strong>Update this waypoint</strong> and select <strong>Single HTML</strong>. Reopen the new file to confirm your edits. The original source stays unchanged.</p>
 <p class="note"><strong>Check before sharing.</strong> Anyone with this unencrypted HTML can open the included images, hidden markers and embedded annotations. Review titles, image IDs, labels and author information. Share only approved content through an authorized location.</p>
 <p>For a shared project, add the HTML to a dataset in Mosaic Library 1.2.0. Shared Library accepts standalone HTML stories up to 300 MB each.</p>
 <div class="links-inline"><a href="https://jrlin1001.github.io/mosaic-viewer/guide/">Mosaic Viewer guide</a><a href="https://jrlin1001.github.io/mosaic-viewer/library/">Share through Dropbox</a></div>
 </section>
 <section id="help">
 <h2>Troubleshooting</h2>
-<details><summary>Why did my image link fail?</summary><p>Check the server, image permissions and any required VPN. Use the OMERO.web HTTPS address for the same site as the image link. If an institutional login redirects to a browser sign-in page, check <a href="#private">private server setup</a>. Reconnect if the session expired.</p></details>
+<details><summary>Why can’t Slideport fetch my Minerva link?</summary><p>Use a public HTTPS URL. The host must allow browser access (CORS). If the page is blocked but the tiles are accessible, keep the original URL in the field and use <strong>Page blocked?</strong> to read saved HTML or JSON. Otherwise, select a complete local folder or ZIP.</p></details>
+<details><summary>Why is Continue unavailable for my slide?</summary><p>Check the crop boundaries and the Z and time indices. Reduce the region or increase downsampling to fit 32 megapixels per plane and 128 megapixels total. RGB allows at most 16,000 pixels per side.</p></details>
+<details><summary>Where do local files go?</summary><p>Folder discovery happens in the browser. The selected scanner slide and matching companions use temporary space on this computer. Allow room for the copy plus 512 MiB. The limit is 64 GiB per selection. Close the launcher normally after saving.</p></details>
+<details><summary>Why did my OMERO link fail?</summary><p>Check the server, image permissions and any required VPN. Use the OMERO.web HTTPS address for the same site as the image link. If an institutional login redirects to a browser sign-in page, check <a href="#private">private server setup</a>. Reconnect if the session expired.</p></details>
 <details><summary>Why do I see suggested groups?</summary><p>Check for the original PathViewer link with its <code>cgs</code> value. If several saved sets are available, select the intended set. If there is no saved configuration, review the suggested groups or use the grouping menu. For a missing requested set, verify that your account can read it.</p></details>
-<details><summary>What if the export is too large?</summary><p>Choose a smaller output resolution or include fewer markers. Each export allows up to 4,000 tiles and 500 MB of source JPEGs. Encoding and viewer code make the final HTML larger. Check the actual file size before adding it to a shared library.</p></details>
-<details><summary>Where is the finished story?</summary><p>Check the browser’s downloads. Slideport keeps a temporary copy for the active session. Download it before disconnecting or closing the launcher. If the session is gone, run the export again.</p></details>
-<details><summary>Can I upgrade a Slideport 1.2 HTML file?</summary><p>Launch v1.3 and choose <strong>Upgrade existing Slideport HTML</strong> before connecting. Select the original export. Open the downloaded copy ending in <code>-Slideport-1.3.html</code> and verify it. The upgrade reuses embedded tiles locally. It cannot restore previously removed metadata or browser-only settings.</p></details>
+<details><summary>What if the export is too large?</summary><p>Choose a smaller output resolution or include fewer markers. An OMERO export allows up to 4,000 tiles and 500 MB of source JPEGs. Encoding and viewer code make the final HTML larger. Check the actual file size before adding it to a shared library.</p></details>
+<details><summary>Where is the finished story?</summary><p>Check the browser’s downloads. For OMERO, Slideport keeps a temporary copy for the active session. Download it before disconnecting or closing the launcher. If the session is gone, run the export again.</p></details>
+<details><summary>Can I upgrade a Slideport 1.2 HTML file?</summary><p>Launch v1.4 and choose <strong>Upgrade existing Slideport HTML</strong> before connecting. Select the original export. Open the downloaded copy ending in <code>-Slideport-1.3.html</code> and verify it. The upgrade reuses embedded tiles locally. It cannot restore previously removed metadata or browser-only settings.</p></details>
 </section>
-<footer><span>Public examples from <a href="https://omero.hms.harvard.edu/">HMS OMERO</a></span><a href="https://github.com/jrlin1001/slideport/blob/v1.3/README.md">Technical notes</a><a href="#top">Back to top ↑</a></footer>
+<footer><span>OMERO examples from <a href="https://omero.hms.harvard.edu/">HMS OMERO</a></span><a href="https://github.com/jrlin1001/slideport/blob/v1.4/README.md">Technical notes</a><a href="#top">Back to top ↑</a></footer>
 </div>
 </div>
 </main>
