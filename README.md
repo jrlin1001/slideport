@@ -1,8 +1,8 @@
-# Slideport 1.4 · Microscopy image and story converter
+# Slideport 1.5 · Microscopy image and story converter
 
 Convert microscopy images, whole-slide scans and existing stories into portable Mosaic HTML. Run Slideport on your computer. Recipients can open a finished story offline in Chrome or Edge without installing anything. The included Mosaic Viewer 2.6.0 supports interactive channels, waypoints and annotations.
 
-**[Download Windows x64](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip)** · [Collaborator instructions](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt) · [Release notes](https://github.com/jrlin1001/slideport/releases/tag/v1.4)
+**[Batch conversion instructions](#batch-convert-a-folder)** · **[Previous Windows release (1.4)](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip)** · [Collaborator instructions](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt) · [Release notes](https://github.com/jrlin1001/slideport/releases/tag/v1.4)
 
 ## Illustrated conversion tutorial
 
@@ -23,6 +23,23 @@ The tutorial runs in a web browser. Conversion runs in the local Slideport app. 
 - **Source package** — From the extracted folder, run **python3 app.py** on macOS or Linux, or **py -3 app.py** on Windows. Use Python 3.10 or newer with HTTPS support. For optional scanner support, use 64-bit Python 3.12 and run `python -m pip install -r requirements-slides.txt`. The other imports need no Python packages.
 - Keep the launcher running until the browser finishes downloading. Use the printed loopback URL if the browser did not open. The port changes each launch. Opening the static HTML directly will not start a service.
 
+## Batch convert a folder
+
+Use Slideport 1.5 in desktop Chrome or Edge. Launch the app, then follow these steps.
+
+1. Choose **Batch convert → Choose input folder**. Select the top-level folder. Slideport scans its subfolders and displays the image count and an example output path.
+2. Choose **Choose output folder**. Select a writable destination and allow the browser to save files there. Use a separate project folder for each batch.
+3. Select **Convert all** and keep the tab and launcher open. Slideport writes one self-contained Mosaic HTML per image. For example, `Study/Block A/slide.ome.tiff` becomes `Block A/slide.ome.tiff.html` under the destination. Keeping the extension distinguishes files such as `slide.png` and `slide.svs`.
+4. Check the saved, skipped and failed counts. **Save CSV report** records every input, output, status and message. Review this file before sharing it, since relative paths can include identifiers. Open a saved story offline and check the colors, channels and calibration.
+
+To convert a subset, choose **Import folder**, filter by path or name, and select **Batch convert**. The full filtered set is included even if only the first 100 entries are visible.
+
+**Resume safely.** Choose **Stop after current** to finish the active image and leave the rest for later. Rerun against the same destination to skip existing outputs. Skips are based on output paths, with no comparison to the original image. Choose a new destination to regenerate changed files. A failed image is reported and the batch continues.
+
+**Automatic settings.** Each PNG, JPEG or WebP is a separate story. OME-TIFF and multichannel scanner data use per-image 1st and 99.9th percentile display limits and groups of up to four channels. Large OME images and scanner slides are reduced to fit the viewer limits below. Scanner imports use the first scene, Z and time point. OME-TIFF uses the first series and requires a single Z and time point. Check the report for downsampling and missing calibration. Use individual conversion to customize the region, scene, markers or contrast.
+
+**Scope.** Supported image candidates include OME-TIFF, SVS, QPTIFF, VSI, PNG, JPEG and WebP. The reader checks TIFF metadata and reports incompatible files. Keep Olympus ETS folders beside the VSI file. Hidden paths, Minerva exhibit tiles, story archives and existing HTML stories are excluded. Continue to use individual import for Minerva exhibits, ZIPs and server links.
+
 ## Import without an OMERO account
 
 Choose a source on the start screen. Use Chrome or Edge for folder selection. Slideport uses the Minerva, OME-TIFF and contrast tools embedded in Mosaic Viewer 2.6.0. There is no separate Mosaic installation.
@@ -36,7 +53,7 @@ Choose a source on the start screen. Use Chrome or Edge for folder selection. Sl
 | SVS, VSI, QPTIFF | Select a file or folder, pick a scene and review the pixel region, Z and time (zero-based). Use **Downsample by** 1 for full resolution. Click **Continue** and check calibration and colors before **Create story**. |
 | PNG, JPEG, WebP | Select one image, or choose several same-sized registered images and **Combine as aligned channels**. Enter the pixel size if known. |
 
-**Import folder** searches subfolders and lists matching sources. Filter by path or name. Open one image or exhibit at a time. After saving, use **Open** to return to the selection, or **Clear selection** to release the list. It does not batch-export every file. Select the parent containing both `slide.vsi` and `_slide_/stackN/*.ets` for Olympus data. Preserve their original names and layout.
+**Import folder** searches subfolders and lists matching sources. Filter by path or name. Open one image or exhibit at a time. After saving, use **Open** to return to the selection, or **Clear selection** to release the list. Use **Batch convert** for all matching images. Select the parent containing both `slide.vsi` and `_slide_/stackN/*.ets` for Olympus data. Preserve their original names and layout.
 
 **Save as → Single HTML** embeds up to 500 MB of display tiles. **ZIP package** supports up to 1 GB and fewer than 65,000 tiles. Test the result offline. Keep original slides for measurement or analysis. Rendered stories can be cropped, downsampled and contrast-adjusted. Review hidden layers, metadata and titles before sharing.
 
@@ -172,7 +189,7 @@ For point, line, polyline and label coverage, run **python viewer_smoke.py** aft
 
 ## Development and references
 
-Run **python3 -m unittest -v** for offline transport, conversion and loopback tests. Running **python3 bundle.py** creates a source ZIP. For browser tests install the reader requirements, Playwright and Chromium, then run `python import_smoke.py` and `python viewer_smoke.py`. The import tests cover nested folders, ZIP, a simulated Minerva host, synthetic SVS and QPTIFF, OME-TIFF, the VSI TIFF fallback, and offline reopening.
+Run **python3 -m unittest -v** for offline transport, conversion and loopback tests. Running **python3 bundle.py** creates a source ZIP. For browser tests install the reader requirements, Playwright and Chromium, then run `python import_smoke.py` and `python viewer_smoke.py`. The import tests cover nested folders, ZIP, a simulated Minerva host, synthetic SVS and QPTIFF, OME-TIFF, the VSI TIFF fallback, and offline reopening. The batch test redirects the OS folder picker to Chromium’s private test storage and exercises real file handles, nested paths, damaged input, skipped outputs, CSV reporting, stopping and restarting.
 
 For the standalone Windows build, place the official CPython 3.14.3 x64 embeddable ZIP in a directory named `build`. Download the wheels below. The bundler checks the runtime and wheel hashes, and includes the wheel licenses in the runtime directory.
 

@@ -206,7 +206,7 @@ class Handler(BaseHTTPRequestHandler):
             end = b'</script></body></html>'
             if any(data.count(token) != 1 for token in (boot, end, b'__PAYLOAD__')):
                 return self.reply({'error':'Incompatible viewer template.'}, 500)
-            bridge = (STATIC / 'import.js').read_bytes()
+            bridge = (STATIC / 'batch.js').read_bytes() + b'\n' + (STATIC / 'import.js').read_bytes()
             data = data.replace(b'__PAYLOAD__', b'{}').replace(boot, b'if(boot.exhibit)' + boot)
             data = data.replace(end, b'</script><script>' + bridge + end)
             self.headers_for('text/html; charset=utf-8', len(data), importer=True)
@@ -324,7 +324,7 @@ if __name__ == '__main__':
     except (OSError,Problem,ValueError) as e:
         p.error(str(e))
     with Server(hosts) as server:
-        print('Slideport 1.4    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
+        print('Slideport 1.5    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
         if not args.no_browser:
             webbrowser.open(server.url)
         try:

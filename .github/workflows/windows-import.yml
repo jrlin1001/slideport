@@ -1,7 +1,7 @@
 name: Windows portable import check
 on:
   push:
-    branches: [slideport-v1.4, main]
+    branches: [slideport-v1.5, main]
   workflow_dispatch:
 permissions:
   contents: read
@@ -10,10 +10,10 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: '3.12'
       - name: Package pinned Windows reader
@@ -22,7 +22,7 @@ jobs:
           python -m pip download --only-binary=:all: --platform win_amd64 --python-version 314 -d build slideio==2.11.0 numpy==2.6.0 tifffile==2026.12.12 Pillow==13.0.0
           Invoke-WebRequest https://www.python.org/ftp/python/3.14.3/python-3.14.3-embed-amd64.zip -OutFile build/runtime.zip
           python bundle.py --runtime build/runtime.zip
-          Expand-Archive Slideport-1.4-Win64.zip -DestinationPath portable
+          Expand-Archive Slideport-1.5-Win64.zip -DestinationPath portable
       - name: Verify extracted launcher, drivers and conversion
         shell: pwsh
         run: |
@@ -33,46 +33,19 @@ jobs:
           portable/Slideport/runtime/python.exe -c "import slideio; assert {'SVS','QPTIFF','VSI'} <= set(slideio.get_driver_ids())"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python import_smoke.py portable/Slideport
-      - name: Prepare tested package for release
+      - name: Prepare tested preview package
         shell: pwsh
         run: |
-          Copy-Item 'portable/Slideport/START HERE.txt' Slideport-1.4-Quickstart.txt
-          Get-FileHash Slideport-1.4-Win64.zip,Slideport-1.4-Quickstart.txt -Algorithm SHA256 |
+          Copy-Item 'portable/Slideport/START HERE.txt' Slideport-1.5-Quickstart.txt
+          Get-FileHash Slideport-1.5-Win64.zip,Slideport-1.5-Quickstart.txt -Algorithm SHA256 |
             ForEach-Object { $_.Hash.ToLower() + '  ' + (Split-Path $_.Path -Leaf) } |
             Set-Content SHA256SUMS.txt -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: slideport-windows
           if-no-files-found: error
           retention-days: 7
           path: |
-            Slideport-1.4-Win64.zip
-            Slideport-1.4-Quickstart.txt
+            Slideport-1.5-Win64.zip
+            Slideport-1.5-Quickstart.txt
             SHA256SUMS.txt
-            release/v1.4.md
-  release:
-    needs: import
-    if: github.repository == 'jrlin1001/slideport' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Slideport v1.4 ')
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: slideport-windows
-      - name: Publish the Windows package tested above
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          set -euo pipefail
-          sed -i 's/\r$//' SHA256SUMS.txt
-          sha256sum --check SHA256SUMS.txt
-          gh release create v1.4 --target "$GITHUB_SHA" --latest \
-            --title "Slideport v1.4 — Microscopy image and story converter" \
-            --notes-file release/v1.4.md \
-            Slideport-1.4-Win64.zip Slideport-1.4-Quickstart.txt SHA256SUMS.txt
-          gh release download v1.4 --dir verify
-          cd verify
-          sha256sum --check ../SHA256SUMS.txt
-          cmp SHA256SUMS.txt ../SHA256SUMS.txt
