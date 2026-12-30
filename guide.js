@@ -1,4 +1,4 @@
-// The static page has no OMERO session. Only the two public example links can be copied.
+// The static page has no OMERO session. Only the public example links can be copied.
 const cases = [...document.querySelectorAll('.case')];
 const rail = [...document.querySelectorAll('.rail a[href^="#"]')];
 let example = 'roi';
@@ -39,7 +39,7 @@ for (const row of document.querySelectorAll('.copyline')) {
     const status = row.nextElementSibling;
     try {
       await navigator.clipboard.writeText(address);
-      status.textContent = 'Copied. Paste into Image link or ID in Slideport.';
+      status.textContent = row.closest("#minerva") ? "Copied. Paste into Public Minerva story URL in Slideport." : "Copied. Paste into Image link or ID in Slideport.";
     } catch {
       status.textContent = address;
     }
