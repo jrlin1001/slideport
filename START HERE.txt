@@ -1,14 +1,15 @@
-SLIDEPORT 1.4    |    Microscopy images and stories to Mosaic HTML
+SLIDEPORT 1.5    |    Microscopy images and stories to Mosaic HTML
 
 If you received a finished Mosaic HTML story, download the complete file
 and open it locally in Chrome or Edge. Slideport is only needed to convert
 a source image or story. Keep the original images for quantitative analysis.
 
 Illustrated tutorial  https://jrlin1001.github.io/slideport/
-Release files         https://github.com/jrlin1001/slideport/releases/tag/v1.4
+Batch walkthrough     https://jrlin1001.github.io/slideport/#batch
+Release files         https://github.com/jrlin1001/slideport/releases/tag/v1.5
 
 Windows x64
-  1. Download Slideport-1.4-Win64.zip and extract the entire ZIP locally.
+  1. Download Slideport-1.5-Win64.zip and extract the entire ZIP locally.
   2. Double-click Start Slideport.cmd. Keep its console open.
   3. If the browser does not open, copy the printed http://127.0.0.1 address.
 
@@ -16,6 +17,22 @@ Source package on macOS or Linux
   Open a terminal in the extracted Slideport folder and run python3 app.py
   Requires Python 3.10+ and a modern browser. For SVS, VSI or QPTIFF,
   use Python 3.12 and run python3 -m pip install -r requirements-slides.txt
+
+Batch convert a folder in desktop Chrome or Edge
+  1. Choose Batch convert > Choose input folder. Select the top folder.
+     All subfolders are scanned for supported local images.
+  2. Click Choose output folder, select a destination and allow saving.
+  3. Click Convert all. Keep the launcher and tab open until finished.
+     Each image gets its own HTML, e.g. Block1/slide.ome.tiff.html.
+     Existing files are skipped. A bad image does not stop the batch.
+  4. Choose Save CSV report to check all results. The CSV includes relative
+     paths. Review them before sharing. Verify several stories offline.
+  Use Stop after current to end a run. Select the same folders to resume.
+  Existing output paths are skipped even if the input has changed. Choose
+  a fresh output folder to rebuild changed images.
+  To choose a subset, use Import folder and filter before Batch convert.
+  Scanner imports use the first scene, Z and time. Large slides may be
+  reduced. Use individual import for custom settings and Minerva stories.
 
 Import without OMERO
   1. Choose Minerva story for a public URL, local ZIP or exhibit folder.

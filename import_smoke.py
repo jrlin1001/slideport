@@ -1,4 +1,4 @@
-"""Chromium round trips for 1.4. Requires Playwright and requirements-slides.txt."""
+"""Chromium round trips for 1.5. Requires Playwright and requirements-slides.txt."""
 import json
 import os
 from pathlib import Path
@@ -111,6 +111,106 @@ def run(root, browser, url):
     p.close()
 
 
+
+def batch(root,browser,url):
+    """Use real Chromium file handles in a private test directory, replacing only the OS picker."""
+    import csv
+    import io
+    root.mkdir()
+    fixtures(root)
+    pic=Image.new('RGB',(40,31),(20,40,60))
+    sub=root/'deep'/'slides'
+    sub.mkdir(parents=True)
+    for path in [root/'same.PNG',sub/'same.PNG',sub/'same.jpeg',sub/'same.webp',root/'keep.png']:
+        pic.save(path)
+    (root/'broken.png').write_bytes(b'broken')
+    (root/'unrelated.txt').write_text('ignore')
+    (root/'existing.html').write_text('ignore')
+    (root/'_fallback_').mkdir()
+    p=browser.new_page()
+    p.set_default_timeout(30000)
+    errors=[]
+    p.on('pageerror', lambda e:errors.append(str(e)))
+    p.on('dialog',lambda d:d.dismiss())
+    p.goto(url)
+    p.click('a[href="/import#batch"]')
+    p.set_input_files('#spFolder',root)
+    assert '10 images' in p.inner_text('#batchSource'), p.inner_text('#batchSource')
+    assert p.is_disabled('#batchStart')
+    p.evaluate("""async()=>{
+      const fs=await navigator.storage.getDirectory();
+      window.dest=await fs.getDirectoryHandle('output',{create:true});
+      window.showDirectoryPicker=async()=>dest;
+      const existing=await dest.getFileHandle('keep.png.html',{create:true});
+      const w=await existing.createWritable();await w.write('preserve me');await w.close();
+      window.fileAt=async path=>{
+        const parts=path.split('/'),name=parts.pop();
+        let dir=dest;
+        for(const part of parts)dir=await dir.getDirectoryHandle(part);
+        return (await dir.getFileHandle(name)).getFile();
+      };
+    }""")
+    def start():
+        p.click('#batchChoose')
+        p.click('#batchStart')
+        p.wait_for_selector('#batchReport')
+        assert not errors,errors
+        return p.inner_text('#batchStats')
+    assert start()=='8 saved · 1 skipped · 1 failed',p.inner_text('#batchLog')
+    assert p.evaluate("async()=>await (await fileAt('keep.png.html')).text()")=='preserve me'
+    with p.expect_download() as result:
+        p.click('#batchReport')
+    rows=list(csv.DictReader(io.StringIO(result.value.path().read_text(encoding='utf-8-sig'))))
+    assert len(rows)==10 and len({row['Output'] for row in rows})==10
+    assert [r['Output'] for r in rows if r['Status']=='Failed']==['broken.png.html']
+    expected={
+        'brightfield.svs.html':(['brightfield'],2),
+        'markers.qptiff.html':(['DAPI','CD45'],0),
+        'markers.ome.tiff.html':(['CD3','CD8'],0),
+        'fallback.vsi.html':(['Channel 1'],0),
+        'same.PNG.html':(['same'],0),
+        'deep/slides/same.PNG.html':(['same'],0),
+        'deep/slides/same.jpeg.html':(['same'],0),
+        'deep/slides/same.webp.html':(['same'],0),
+    }
+    assert set(expected)=={r['Output'] for r in rows if r['Status']=='Saved'}
+    offline=browser.new_page(offline=True)
+    offline.on('pageerror', lambda e: errors.append(str(e)))
+    for name,(channels,scale) in expected.items():
+        html=root/'roundtrip.html'
+        with p.expect_download() as download:
+            p.evaluate("async path=>saveFile(await fileAt(path),'roundtrip.html')",name)
+        download.value.save_as(html)
+        assert b'slideportBatch' not in html.read_bytes()
+        offline.goto(html.as_uri()+'?source='+name)
+        offline.wait_for_function('()=>files.size>0 && !waiting && !missing')
+        assert offline.evaluate('[channels.map(c=>c.name),ex.PixelsPerMicron||0]')==[channels,scale], name
+        assert offline.evaluate('typeof writableStory.id')=='string'
+    offline.close()
+    p.click('#batchBack')
+    p.click('#spBatch')
+    assert start()=='0 saved · 9 skipped · 1 failed',p.inner_text('#batchLog')
+    # Check filtering, then request a stop during the first image in a fresh directory.
+    p.click('#batchBack')
+    p.fill('#spSearch','brightfield')
+    p.click('#spBatch')
+    assert '1 image in' in p.inner_text('#batchSource')
+    p.evaluate("""async()=>{
+      const fs=await navigator.storage.getDirectory();
+      window.dest=await fs.getDirectoryHandle('stop',{create:true});
+    }""")
+    p.click('#batchBack')
+    p.click('#spBatch')
+    p.click('#batchChoose')
+    p.evaluate("()=>{document.querySelector('#batchStart').click();document.querySelector('#batchStop').click()}")
+    p.wait_for_selector('#batchReport')
+    assert '9 left' in p.inner_text('#batchCurrent'),p.inner_text('#batchCurrent')
+    assert '1 saved' in p.inner_text('#batchStats')
+    assert not errors,errors
+    p.close()
+    print('PASS: recursive image batch, eight offline stories, existing output, invalid input, CSV, rerun and stop')
+
+
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp, Server([]) as server, sync_playwright() as pw:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -124,11 +224,13 @@ if __name__=='__main__':
                     url=proc.stdout.readline().split()[-1]
                     assert url.startswith('http://127.0.0.1:')
                     run(Path(tmp),browser,url)
+                    batch(Path(tmp)/"batch",browser,url)
                 finally:
                     proc.terminate()
                     proc.wait(timeout=5)
             else:
                 run(Path(tmp),browser,server.url)
+                batch(Path(tmp)/"batch",browser,server.url)
                 assert not server.slides
         finally:
             browser.close()

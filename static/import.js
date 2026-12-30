@@ -10,11 +10,27 @@
  const names=f=>f.webkitRelativePath||f.name;
  const directory=f=>names(f).slice(0,-f.name.length);
  const bitmap=f=>/\.(jpe?g|png|webp)$/i.test(f.name);
+ function batch(files){
+  slideportBatch(files,{names,bitmap,scanner:batchScanner,back:()=>menu('folder')});
+ }
  function menu(mode='files'){
   discard();
+  if(mode==='batch'){
+   modal('Batch convert images','<p>Choose a folder to scan it and its subfolders for OME-TIFF, SVS, QPTIFF, VSI, PNG, JPEG and WebP images.</p>'+
+    '<p class="muted">Each image becomes a separate, offline Mosaic HTML story. You’ll choose the output folder next.</p>'+
+    files+'<div class="row spread"><button id="spHome">All sources</button><button class="primary" id="spBrowse">Choose input folder</button></div>');
+   $('spHome').onclick=()=>menu();
+   $('spBrowse').onclick=()=>$('spFolder').click();
+   $('spFolder').onchange=event=>{
+    if(!event.target.files.length)return;
+    selection=Array.from(event.target.files);event.target.value='';
+    list(false,true);
+   };
+   return;
+  }
   const remote=mode==='minerva';
   modal(remote?'Slideport · Minerva story':mode==='folder'?'Slideport · Import folder':'Slideport · Import to Mosaic',link+
-   (mode==='folder'?'<p>Select the top folder. Slideport lists supported images and exhibits recursively. Choose one to open, then use <b>Open</b> to return to the list.</p>':'')+
+   (mode==='folder'?'<p>Select the top folder. Slideport lists supported images and exhibits recursively. Choose one to open or use <b>Batch convert</b> to save individual HTML stories.</p>':'')+
    (remote?urlInput():'<p>Open a source, adjust the view, then choose <b>Save as → Single HTML</b> or <b>ZIP package</b>.</p>')+
    '<div class="studio-grid">'+
    (remote?'':option('spChoose','image','Choose files','OME-TIFF, SVS, VSI, QPTIFF, PNG, JPEG, WebP or ZIP'))+
@@ -43,9 +59,9 @@
   if(selection.length)list(false);
   if(mode==='folder'){$('spBrowse').classList.add('primary');$('spBrowse').focus()}
  }
- function list(auto){
+ function list(auto,batchOnly=false){
   const root=$('spList');
-  root.replaceChildren();
+  root?.replaceChildren();
   put('error','');
   const exhibits=new Set(selection.filter(f=>/^exhibit\.json$/i.test(f.name)).map(directory));
   const roots=new Set([...exhibits,...selection.filter(f=>/^index\.html?$/i.test(f.name)).map(directory)]);
@@ -58,16 +74,23 @@
     if(i<0)return false;
    }
   }
+  const order=new Intl.Collator(undefined,{numeric:true});
   const items=selection.filter(f=>{
    if(names(f).split('/').some(p=>p.startsWith('.')||p==='__MACOSX'))return false;
    if(/^exhibit\.json$/i.test(f.name))return true;
    if(/^index\.html?$/i.test(f.name))return !exhibits.has(directory(f))&&f.size<=16e6;
    if(bitmap(f))return !isTile(f);
    return /\.(tiff?|svs|vsi|qptiff|zip)$/i.test(f.name);
-  }).sort((a,b)=>names(a).localeCompare(names(b),undefined,{numeric:true}));
+  }).sort((a,b)=>order.compare(names(a),names(b)));
+  const images=items.filter(f=>bitmap(f)||/\.(tiff?|svs|vsi|qptiff)$/i.test(f.name));
+  if(batchOnly){
+   if(!images.length)return put('error','No supported images found. Select an image folder. Minerva exhibits, tile files and ZIP archives are handled separately.');
+   return batch(images);
+  }
   if(!items.length)return put('error','No supported images or exhibits found. Include exhibit.json or index.html with its tiles, or choose image files.');
 
   root.innerHTML='<hr><div class="row"><b id="spCount"></b><button id="spClear">Clear selection</button></div>'+
+   '<button hidden class="primary" id="spBatch"></button>'+
    '<label>Filter by name or folder<input type="text" id="spSearch"></label><div id="spResults"></div>';
   $('spClear').onclick=()=>{selection=[];root.replaceChildren()};
   const render=()=>{
@@ -75,6 +98,10 @@
    const visible=items.filter(f=>names(f).toLowerCase().includes(query));
    target.replaceChildren();
    put('spCount',visible.length+' of '+items.length+' sources');
+   const candidates=images.filter(f=>names(f).toLowerCase().includes(query));
+   $('spBatch').hidden=!candidates.length;
+   $('spBatch').textContent='Batch convert · '+candidates.length+(candidates.length===1?' image':' images');
+   $('spBatch').onclick=()=>batch(candidates);
    if(visible.length>1&&visible.every(bitmap)){
     const b=document.createElement('button');
     b.textContent='Combine as aligned channels';b.onclick=()=>choose('images',visible);target.append(b);
@@ -143,7 +170,7 @@
   if(key)post('discard','{}',key).catch(()=>{});
   if(key===ticket)ticket=null;
  }
- async function inspect(f){
+ function slideInput(f,interactive){
   const kind=f.name.split('.').pop().toLowerCase();
   const base=directory(f)+'_'+f.name.slice(0,-4)+'_/';
   const parts=[f], manifest={kind,files:[['',f.size]]};
@@ -154,19 +181,56 @@
      parts.push(file);
     }
    }
-   if(parts.length===1&&!confirm('No matching _name_/stackN/*.ets files selected. Continue only for a self-contained VSI. Otherwise cancel and choose Import folder.'))return;
+   if(interactive&&parts.length===1&&!confirm('No matching _name_/stackN/*.ets files selected. Continue only for a self-contained VSI. Otherwise cancel and choose Import folder.'))return;
   }
   const json=new TextEncoder().encode(JSON.stringify(manifest));
   const head=new DataView(new ArrayBuffer(4));head.setUint32(0,json.length);
   const blob=new Blob([head,json,...parts],{type:'application/octet-stream'});
   check(blob.size<=64*1024**3,'Choose a slide smaller than 64 GiB.');
-  modal('Reading slide','<progress></progress><p id="spStatus"></p>');
-  put('spStatus','Inspecting '+f.name+' · '+parts.length+' file(s) · '+(blob.size/1048576).toFixed(1)+' MiB on this computer');
-  const pending=$('spStatus');
+  return {kind,blob,count:parts.length};
+ }
+ async function stageSlide(blob){
   if(!(await (await post('available','{}')).json()).available)
    throw Error('This installation needs the slide reader. Install requirements-slides.txt and restart Slideport.');
-  if(!pending.isConnected||!dlg.open)return;
-  const result=await (await post('stage',blob)).json();
+  return (await post('stage',blob)).json();
+ }
+ function defaults(s,kind){
+  const rgb=s.byte&&s.c===3&&(kind==='svs'||(kind==='vsi'&&!s.labels.some(Boolean)));
+  const limit=Math.min(32e6,128e6/s.c);
+  const factor=Math.ceil(Math.max(1,Math.sqrt(s.w*s.h/limit),rgb?Math.max(s.w,s.h)/16000:1));
+  return {rgb,factor};
+ }
+ async function renderSlide(f,key,cfg,s){
+  const blob=await (await post('render',JSON.stringify(cfg),key)).blob();
+  const name=f.name.replace(/\.[^.]+$/,'');
+  const file=new File([blob],name+(cfg.rgb?'.png':'.ome.tif'),{type:blob.type});
+  const dx=cfg.w/Math.max(1,Math.floor(cfg.w/cfg.factor)),dy=cfg.h/Math.max(1,Math.floor(cfg.h/cfg.factor));
+  const mpp=Math.abs(dx-dy)<.001*dx?s.spacing*dx:0;
+  return {file,mpp};
+ }
+ async function batchScanner(f,progress){
+  const {kind,blob,count}=slideInput(f,false);
+  progress('Reading scanner metadata');
+  const {ticket:key,scenes}=await stageSlide(blob);
+  try{
+   const s=scenes[0];
+   const cfg={scene:0,x:0,y:0,w:s.w,h:s.h,z:0,t:0,...defaults(s,kind)};
+   progress('Rendering scanner image');
+   const converted=await renderSlide(f,key,cfg,s);
+   const notes=[];
+   if(scenes.length>1||s.z>1||s.t>1)notes.push('First scene, Z and time only');
+   if(kind==='vsi'&&count===1)notes.push('No ETS companions found. Verify dimensions.');
+   return {...converted,notes,factor:cfg.factor};
+  }catch(e){discard(key);throw e}
+ }
+ async function inspect(f){
+  const input=slideInput(f,true);
+  if(!input)return;
+  const {kind,blob,count}=input;
+  modal('Reading slide','<progress></progress><p id="spStatus"></p>');
+  put('spStatus','Inspecting '+f.name+' · '+count+' file(s) · '+(blob.size/1048576).toFixed(1)+' MiB on this computer');
+  const pending=$('spStatus');
+  const result=await stageSlide(blob);
   if(!pending.isConnected||!dlg.open)return discard(result.ticket);
   ticket=result.ticket;
   configure(f,kind,result.scenes);
@@ -194,9 +258,8 @@
    const s=spec();
    put('spStatus',f.name+' · '+s.w+' × '+s.h+' px · '+(s.labels.filter(Boolean).join(', ')||s.c+' channels'));
    rgb.disabled=s.c!==3||!s.byte;
-   rgb.checked=!rgb.disabled&&(kind==='svs'||(kind==='vsi'&&!s.labels.some(Boolean)));
-   const limit=Math.min(32e6,128e6/s.c);
-   const factor=Math.ceil(Math.max(1,Math.sqrt(s.w*s.h/limit),rgb.checked?Math.max(s.w,s.h)/16000:1));
+   const {rgb:color,factor}=defaults(s,kind);
+   rgb.checked=color;
    fields.forEach((k,i)=>{
     const el=$('sp-'+k);
     el.min=[0,0,1,1,0,0,1][i];el.max=[s.w-1,s.h-1,s.w,s.h,s.z-1,s.t-1,65536][i];
@@ -213,14 +276,11 @@
    modal('Converting region','<progress id="spRender"></progress><p>Reading slide pixels on this computer…</p>');
    const pending=$('spRender');
    try{
-    const blob=await (await post('render',JSON.stringify(cfg),key)).blob();
+    const {file,mpp}=await renderSlide(f,key,cfg,s);
     if(!pending.isConnected||!dlg.open)return;
-    const name=f.name.replace(/\.[^.]+$/,'');
-    const file=new File([blob],name+(cfg.rgb?'.png':'.ome.tif'),{type:blob.type});
     if(!cfg.rgb)return loadSource(file);
     await choose('images',[file]);
-    const dx=cfg.w/Math.max(1,Math.floor(cfg.w/cfg.factor)),dy=cfg.h/Math.max(1,Math.floor(cfg.h/cfg.factor));
-    if($('mpp')&&s.spacing&&Math.abs(dx-dy)<.001*dx)$('mpp').value=s.spacing*dx;
+    if($('mpp')&&mpp)$('mpp').value=mpp;
    }catch(e){if(pending.isConnected&&dlg.open)problem(e)}
   };
  }

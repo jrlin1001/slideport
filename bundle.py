@@ -18,7 +18,7 @@ WHEELS = {
 }
 FILES = ('START HERE.txt','Start Slideport.cmd','servers.txt','README.md','NOTICE.txt','app.py',
          'story.py','annotations.py','test_annotations.py','verify_1604831.py','gateway.py','test_slideport.py','test_groups.py','verify_1917571.py','bundle.py','portable.py','viewer.tpl','viewer_smoke.py',
-         'slides.py','requirements-slides.txt','test_slides.py','import_smoke.py','static/import.js',
+         'slides.py','requirements-slides.txt','test_slides.py','import_smoke.py','static/import.js','static/batch.js',
          'static/app.css','static/app.js','static/index.html','static/mark.svg')
 
 
@@ -30,7 +30,7 @@ def package(runtime, folder, wheels=None):
         for name, digest in WHEELS.items():
             if hashlib.sha256((wheels/name).read_bytes()).hexdigest() != digest:
                 raise ValueError('Unexpected reader wheel: '+name)
-    path = folder/('Slideport-1.4-'+('Win64' if runtime else 'Source')+'.zip')
+    path = folder/('Slideport-1.5-'+('Win64' if runtime else 'Source')+'.zip')
     with ZipFile(path,'x',ZIP_DEFLATED) as dest:
         for name in FILES:
             raw = (ROOT/name).read_bytes()
