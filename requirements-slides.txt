@@ -1,0 +1,5 @@
+# Optional reader for SVS, QPTIFF and Olympus VSI. Tested on CPython 3.12.
+slideio==2.11.0
+numpy>=2.0
+tifffile==2026.12.12
+Pillow==13.0.0

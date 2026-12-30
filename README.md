@@ -1,12 +1,12 @@
-# Slideport 1.3
+# Slideport 1.4
 
-Slideport is an independent local browser app for producing portable Mosaic HTML stories from OMERO.web and PathViewer image links. It runs without an installed copy of Mosaic Viewer or Library. It does not open a Library catalog, modify Mosaic or change images or annotations on OMERO.
+Slideport is an independent local browser app for producing portable Mosaic HTML stories from OMERO.web, PathViewer, Minerva or local image files. It runs without an installed copy of Mosaic Viewer or Library. It does not open a Library catalog, modify Mosaic or change images or annotations on OMERO.
 
-Slideport 1.3 embeds Mosaic Viewer 2.6.0 with additional support for OMERO metadata, text labels and PathViewer channel visibility.
+Slideport 1.4 embeds Mosaic Viewer 2.6.0 with additional support for OMERO metadata, text labels and PathViewer channel visibility.
 
-## Illustrated conversion tutorial
+## Illustrated OMERO tutorial (v1.3)
 
-[Open the Slideport 1.3 walkthrough](https://jrlin1001.github.io/slideport/) or [download the Windows x64 package](https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip). Choose a public HMS example to practice without signing in.
+[Open the Slideport 1.3 walkthrough](https://jrlin1001.github.io/slideport/) or [download the earlier 1.3 Windows package](https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip). Choose a public HMS example to practice without signing in.
 
 - [Annotated regions · 1604831](https://jrlin1001.github.io/slideport/#roi) shows how to include three rectangles, review the import report and check the original ROI IDs offline.
 - [PathViewer groups · 1917571](https://jrlin1001.github.io/slideport/#channels) shows how to preserve five waypoints and reveal markers that were saved with visibility off.
@@ -16,8 +16,34 @@ The tutorial runs in a web browser. Conversion runs in the local Slideport app. 
 ## Launch
 
 - **Windows x64 package** — Extract the ZIP first, then double-click **Start Slideport.cmd**. The package includes the Windows embedded Python runtime and its license.
-- **Source package** — From the extracted folder, run **python3 app.py** on macOS or Linux, or **py -3 app.py** on Windows. Use Python 3.10 or newer with HTTPS support. All application dependencies are included or part of the Python standard library.
+- **Source package** — From the extracted folder, run **python3 app.py** on macOS or Linux, or **py -3 app.py** on Windows. Use Python 3.10 or newer with HTTPS support. For optional scanner support, use 64-bit Python 3.12 and run `python -m pip install -r requirements-slides.txt`. The other imports need no Python packages.
 - Keep the launcher running until the browser finishes downloading. Use the printed loopback URL if the browser did not open. The port changes each launch. Opening the static HTML directly will not start a service.
+
+## Import without an OMERO account
+
+Choose a source on the start screen. Use Chrome or Edge for folder selection. Slideport uses the Minerva, OME-TIFF and contrast tools embedded in Mosaic Viewer 2.6.0. There is no separate Mosaic installation.
+
+| Source | Steps |
+| --- | --- |
+| Minerva URL | Choose **Minerva story**, paste the full public HTTPS link including its view, then **Fetch story**. Review the title, layer count, tile host and warnings. **Stream story** needs connectivity. For portable HTML choose **Make offline copy**, a resolution and **Download tiles**. |
+| Published Minerva on disk | Choose **Import folder** and select the parent of the exhibit and its tiles. The importer looks for `exhibit.json` or embedded configuration in `index.html` with local relative tile paths. Alternatively choose **Minerva story → Open ZIP** for one exhibit.json and its tiles. Review warnings and choose **Open in Mosaic**. |
+| Minerva Author | Select **Minerva Author**, then supply both the project JSON and the matching original OME-TIFF. |
+| OME-TIFF | Choose **Local files → Choose files**. Select markers, set labels and colors, check the pixel size, and optionally open **Region and contrast** or **Preview histogram**. Select **Create story**. |
+| SVS, VSI, QPTIFF | Select a file or folder, pick a scene and review the pixel region, Z and time (zero-based). Use **Downsample by** 1 for full resolution. Click **Continue** and check calibration and colors before **Create story**. |
+| PNG, JPEG, WebP | Select one image, or choose several same-sized registered images and **Combine as aligned channels**. Enter the pixel size if known. |
+
+**Import folder** searches subfolders and lists matching sources. Filter by path or name. Open one image or exhibit at a time. After saving, use **Open** to return to the selection, or **Clear selection** to release the list. It does not batch-export every file. Select the parent containing both `slide.vsi` and `_slide_/stackN/*.ets` for Olympus data. Preserve their original names and layout.
+
+**Save as → Single HTML** embeds up to 500 MB of display tiles. **ZIP package** supports up to 1 GB and fewer than 65,000 tiles. Test the result offline. Keep original slides for measurement or analysis. Rendered stories can be cropped, downsampled and contrast-adjusted. Review hidden layers, metadata and titles before sharing.
+
+### Limits and troubleshooting
+
+- Minerva needs a single-image exhibit. Linked plots, masks and audio are omitted. The browser fetches public hosts directly. If blocked by CORS, use the original link with the saved HTML/JSON option when tiles remain accessible, or supply a complete local folder or archive. An HTML link alone does not contain the image tiles.
+- The browser reads single-file OME-TIFF with unsigned 8- or 16-bit grayscale planes, one Z and time point and supported TIFF compression. Use the first image series. A plain TIFF without OME metadata needs conversion first.
+- The [SlideIO](https://github.com/Booritas/slideio) reader handles scanner-specific layouts supported by its SVS, VSI and QPTIFF drivers. Only open trusted slides. Unsigned 8- and 16-bit channels are supported. Use **Keep RGB colors** for three-channel 8-bit brightfield images and leave it off for independent markers. Verify channel identities and spacing. Vendor annotations, ICC calibration, native display presets and additional planes are not imported. Real Olympus companion-file data still needs validation.
+- Slideport suggests a reduction to fit 32 megapixels per plane and 128 megapixels total. RGB images also have a 16,000 px per-side limit. For more detail, crop a region in source pixels and reduce the factor. If a scanner variant is unsupported, export planar OME-TIFF first.
+- Folder discovery happens in the browser. Only a selected vendor slide and its matched companions are copied to the local launcher (up to 64 GiB per selection). Allow space for this copy plus at least 512 MiB. Temporary `slideport-image-` directories are cleared after rendering, cancellation of the settings dialog, 20 minutes idle or normal shutdown. Closing a tab during processing may leave a job to finish or expire. The launcher uses a separate reader process with a 10-minute timeout per operation.
+
 
 ## Connect and export
 
@@ -142,7 +168,16 @@ For point, line, polyline and label coverage, run **python viewer_smoke.py** aft
 
 ## Development and references
 
-Run **python3 -m unittest -v** for offline transport, conversion and loopback tests. Build the Windows package with **python3 bundle.py --runtime PATH_TO_PYTHON_EMBED_ZIP**. Running **python3 bundle.py** creates a source ZIP only.
+Run **python3 -m unittest -v** for offline transport, conversion and loopback tests. Running **python3 bundle.py** creates a source ZIP. For browser tests install the reader requirements, Playwright and Chromium, then run `python import_smoke.py` and `python viewer_smoke.py`. The import tests cover nested folders, ZIP, a simulated Minerva host, synthetic SVS and QPTIFF, OME-TIFF, the VSI TIFF fallback, and offline reopening.
+
+For the standalone Windows build, place the official CPython 3.14.3 x64 embeddable ZIP in a directory named `build`. Download the wheels below. The bundler checks the runtime and wheel hashes, and includes the wheel licenses in the runtime directory.
+
+```sh
+python -m pip download --only-binary=:all: --platform win_amd64 --python-version 314 -d build slideio==2.11.0 numpy==2.6.0 tifffile==2026.12.12 Pillow==13.0.0
+python bundle.py --runtime build/python-3.14.3-embed-amd64.zip
+```
+
+The OMERO story schema and legacy upgrade suffix remain at 1.3 for compatibility.
 
 - [OMERO.insight](https://github.com/ome/omero-insight) informed the server selection, credential handling and login error flow. See [LoginServiceImpl](https://github.com/ome/omero-insight/blob/master/src/main/java/org/openmicroscopy/shoola/env/data/login/LoginServiceImpl.java) and [UserCredentials](https://github.com/ome/omero-insight/blob/master/src/main/java/org/openmicroscopy/shoola/env/data/login/UserCredentials.java). Slideport uses HTTPS and needs no Java or Ice runtime.
 - [OMERO JSON API](https://omero.readthedocs.io/en/stable/developers/json-api.html) supplies discovery, CSRF and session login. [OMERO.web](https://github.com/ome/omero-web) WebGateway supplies metadata and image rendering. [PathViewer API](https://omero.hms.harvard.edu/static/pathviewer/docs/api.html) documents image links.

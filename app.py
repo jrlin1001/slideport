@@ -11,6 +11,7 @@ import threading
 import time
 from urllib.parse import parse_qs
 import webbrowser
+import slides
 
 from gateway import Client, HMS, Problem, check, origin
 from annotations import fetch_rois, summary
@@ -109,6 +110,7 @@ class Server(ThreadingHTTPServer):
         self.factory = factory
         self.hosts = hosts
         self.sessions = {}
+        self.slides = {}
         self.guard = threading.Lock()
         self.expire_at = 0
         super().__init__(('127.0.0.1',port), Handler)
@@ -120,15 +122,17 @@ class Server(ThreadingHTTPServer):
         if now > self.expire_at:
             self.expire_at = now+15
             with self.guard:
-                for key,s in list(self.sessions.items()):
-                    if now-s.last > TTL and s.state['state'] != 'running':
-                        del self.sessions[key]
-                        threading.Thread(target=s.close, daemon=True).start()
+                for store in (self.sessions, self.slides):
+                    for key,s in list(store.items()):
+                        if now-s.last > TTL and s.state['state'] != 'running':
+                            del store[key]
+                            threading.Thread(target=s.close, daemon=True).start()
 
     def server_close(self):
         super().server_close()
         with self.guard:
-            expired = list(self.sessions.values())
+            expired = list(self.sessions.values()) + list(self.slides.values())
+            self.slides.clear()
             self.sessions.clear()
         for session in expired:
             session.close()
@@ -173,14 +177,16 @@ class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):
         pass
 
-    def headers_for(self, mime, length, status=200, filename=None):
+    def headers_for(self, mime, length, status=200, filename=None, importer=False):
         self.send_response(status)
         self.send_header('Content-Type',mime)
         self.send_header('Content-Length',str(length))
         self.send_header('Cache-Control','no-store')
         self.send_header('X-Content-Type-Options','nosniff')
         self.send_header('Referrer-Policy','same-origin')
-        self.send_header('Content-Security-Policy',"default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
+        # The trusted Mosaic template has its own meta CSP.
+        self.send_header('Content-Security-Policy',"frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
+                         if importer else "default-src 'self'; img-src 'self' data:; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'")
         if filename:
             self.send_header('Content-Disposition',f'attachment; filename="{filename}"')
         self.end_headers()
@@ -193,6 +199,19 @@ class Handler(BaseHTTPRequestHandler):
     def do_GET(self):
         if self.headers.get('Host') != self.server.host:
             return self.reply({},403)
+        if self.path == '/import':
+            # Append the launcher after Mosaic captures the standalone viewer shell.
+            data = (STATIC.parent / 'viewer.tpl').read_bytes().replace(b'\r\n', b'\n')
+            boot = b'try{\n const opening=minervaOpening(boot.exhibit,location.hash);'
+            end = b'</script></body></html>'
+            if any(data.count(token) != 1 for token in (boot, end, b'__PAYLOAD__')):
+                return self.reply({'error':'Incompatible viewer template.'}, 500)
+            bridge = (STATIC / 'import.js').read_bytes()
+            data = data.replace(b'__PAYLOAD__', b'{}').replace(boot, b'if(boot.exhibit)' + boot)
+            data = data.replace(end, b'</script><script>' + bridge + end)
+            self.headers_for('text/html; charset=utf-8', len(data), importer=True)
+            self.wfile.write(data)
+            return
         if self.path in ('/viewer.tpl', '/upgrade.js'):
             # Share the exact same bounded, local HTML reader with the offline viewer.
             data = (STATIC.parent / 'viewer.tpl').read_bytes()
@@ -212,11 +231,58 @@ class Handler(BaseHTTPRequestHandler):
         self.headers_for(mime,len(data))
         self.wfile.write(data)
 
+    def local_slide(self, n):
+        if self.path == '/slides/stage':
+            check(self.headers.get_content_type() == 'application/octet-stream', 'Invalid upload.')
+            check(slides.available(), 'Install requirements-slides.txt and restart Slideport.')
+            ticket = secrets.token_urlsafe(32)
+            with self.server.guard:
+                check(len(self.server.slides) < 4, 'Finish another slide import first.')
+                slide = self.server.slides[ticket] = slides.LocalSlide()
+            try:
+                with slide.lock:
+                    self.connection.settimeout(120)
+                    slide.kind = slides.stage(self.rfile, n, slide.root)
+                    answer = slide.run()
+                    slide.last = time.monotonic()
+                    slide.state['state'] = 'ready'
+                    self.reply(dict(ticket=ticket, **answer))
+                return
+            except Exception:
+                with self.server.guard:
+                    self.server.slides.pop(ticket, None)
+                slide.close()
+                raise
+        check(self.path in ('/slides/render','/slides/discard') and 0 < n <= 4096, 'Invalid slide operation.')
+        ticket = self.headers.get('X-Session')
+        options = json.loads(self.rfile.read(n))
+        with self.server.guard:
+            slide = self.server.slides.get(ticket)
+            check(slide and slide.state['state']=='ready', 'Slide expired. Select it again.')
+            slide.state['state'] = 'running'
+        try:
+            with slide.lock:
+                if self.path == '/slides/discard':
+                    return self.reply({})
+                result = slide.run(options)
+                output = slide.root / ('preview.png' if result['rgb'] else 'preview.ome.tif')
+                with output.open('rb') as stream:
+                    self.headers_for('image/png' if result['rgb'] else 'image/tiff', output.stat().st_size)
+                    shutil.copyfileobj(stream, self.wfile)
+        finally:
+            with self.server.guard:
+                self.server.slides.pop(ticket, None)
+            slide.close()
+
     def do_POST(self):
         try:
             if self.headers.get('Host') != self.server.host or self.headers.get('Origin') != self.server.url:
                 return self.reply({},403)
             n = int(self.headers.get('Content-Length',0))
+            if self.path == '/slides/available':
+                return self.reply({'available': slides.available()})
+            if self.path.startswith('/slides/'):
+                return self.local_slide(n)
             check(0 < n <= 262144, 'Invalid request size.')
             raw = self.rfile.read(n)
             if self.path == '/download':
@@ -258,7 +324,7 @@ if __name__ == '__main__':
     except (OSError,Problem,ValueError) as e:
         p.error(str(e))
     with Server(hosts) as server:
-        print('Slideport 1.3    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
+        print('Slideport 1.4    '+server.url+'\nKeep this window open. Press Ctrl+C to quit.',flush=True)
         if not args.no_browser:
             webbrowser.open(server.url)
         try:

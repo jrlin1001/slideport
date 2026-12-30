@@ -1,0 +1,35 @@
+name: Windows portable import check
+on:
+  push:
+    branches: [slideport-v1.4]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  import:
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Package pinned Windows reader
+        shell: pwsh
+        run: |
+          python -m pip download --only-binary=:all: --platform win_amd64 --python-version 314 -d build slideio==2.11.0 numpy==2.6.0 tifffile==2026.12.12 Pillow==13.0.0
+          Invoke-WebRequest https://www.python.org/ftp/python/3.14.3/python-3.14.3-embed-amd64.zip -OutFile build/runtime.zip
+          python bundle.py --runtime build/runtime.zip
+          Expand-Archive Slideport-1.4-Win64.zip -DestinationPath portable
+      - name: Verify extracted launcher, drivers and conversion
+        shell: pwsh
+        run: |
+          python -m pip install -r requirements-slides.txt playwright
+          python -m playwright install chromium
+          python -m unittest discover
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          portable/Slideport/runtime/python.exe -c "import slideio; assert {'SVS','QPTIFF','VSI'} <= set(slideio.get_driver_ids())"
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python import_smoke.py portable/Slideport
