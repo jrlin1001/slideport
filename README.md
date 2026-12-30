@@ -1,13 +1,17 @@
-# Slideport 1.4
+# Slideport 1.4 · Microscopy image and story converter
 
-Slideport is an independent local browser app for producing portable Mosaic HTML stories from OMERO.web, PathViewer, Minerva or local image files. It runs without an installed copy of Mosaic Viewer or Library. It does not open a Library catalog, modify Mosaic or change images or annotations on OMERO.
+Convert microscopy images, whole-slide scans and existing stories into portable Mosaic HTML. Run Slideport on your computer. Recipients can open a finished story offline in Chrome or Edge without installing anything. The included Mosaic Viewer 2.6.0 supports interactive channels, waypoints and annotations.
 
-Slideport 1.4 embeds Mosaic Viewer 2.6.0 with additional support for OMERO metadata, text labels and PathViewer channel visibility.
+**[Download Windows x64](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip)** · [Collaborator instructions](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt) · [Release notes](https://github.com/jrlin1001/slideport/releases/tag/v1.4)
 
-## Illustrated OMERO tutorial (v1.3)
+## Illustrated conversion tutorial
 
-[Open the Slideport 1.3 walkthrough](https://jrlin1001.github.io/slideport/) or [download the earlier 1.3 Windows package](https://github.com/jrlin1001/slideport/releases/download/v1.3/Slideport-1.3-Win64.zip). Choose a public HMS example to practice without signing in.
+[Choose your source in the Slideport 1.4 tutorial](https://jrlin1001.github.io/slideport/).
 
+- [Local files](https://jrlin1001.github.io/slideport/#local) covers OME-TIFF, PNG, JPEG and WebP.
+- [Whole-slide images](https://jrlin1001.github.io/slideport/#slides) covers SVS, QPTIFF and VSI, including companion folders.
+- [Import folder](https://jrlin1001.github.io/slideport/#folders) shows how to find files and exhibits in nested directories.
+- [Minerva](https://jrlin1001.github.io/slideport/#minerva) walks through XT344 and local story imports.
 - [Annotated regions · 1604831](https://jrlin1001.github.io/slideport/#roi) shows how to include three rectangles, review the import report and check the original ROI IDs offline.
 - [PathViewer groups · 1917571](https://jrlin1001.github.io/slideport/#channels) shows how to preserve five waypoints and reveal markers that were saved with visibility off.
 

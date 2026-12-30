@@ -107,3 +107,21 @@ figure{padding:11px}.lesson h2{font-size:24px;gap:10px;margin-bottom:18px}.lesso
 body{font-size:11pt}.layout{display:block}.hero,.hero p,.kicker{background:white;color:var(--ink)}.hero .wrap{padding:15px 0}figure,li,details{break-inside:avoid}
 h2,h3{break-after:avoid}figure img{max-height:245px}section.lesson{padding:18px 0}
 }
+.hero .words{min-width:0}
+.hero h1{max-width:22ch}
+#sources{padding-bottom:36px}
+.routes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:22px}
+.routes a{display:grid;grid-template-columns:1fr auto;column-gap:12px;align-items:center;text-decoration:none;border:1px solid #c6d9d5;padding:17px 19px;border-radius:12px}
+.routes a:hover,.routes a:focus-visible{background:var(--soft);border-color:var(--green)}
+.routes a:after{content:'↓';font-size:21px;grid-area:1/2/3}
+.routes strong{font-size:18px}
+.routes span{grid-column:1;color:var(--text);font-size:14px;line-height:1.45}
+#examples{padding-top:40px;border-top:1px solid var(--line)}
+.lesson ul{margin-top:14px;padding-left:22px}
+.rail{max-height:calc(100vh - 50px);overflow:auto}
+@media(max-width:740px){
+.routes{grid-template-columns:1fr;gap:8px}
+.routes a{padding:11px 15px}
+.routes strong{font-size:16px}
+#examples{padding-top:28px}
+}

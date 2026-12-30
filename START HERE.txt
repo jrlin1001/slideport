@@ -1,7 +1,14 @@
-SLIDEPORT 1.4    |    Import to Mosaic HTML
+SLIDEPORT 1.4    |    Microscopy images and stories to Mosaic HTML
+
+If you received a finished Mosaic HTML story, download the complete file
+and open it locally in Chrome or Edge. Slideport is only needed to convert
+a source image or story. Keep the original images for quantitative analysis.
+
+Illustrated tutorial  https://jrlin1001.github.io/slideport/
+Release files         https://github.com/jrlin1001/slideport/releases/tag/v1.4
 
 Windows x64
-  1. Extract the complete Windows ZIP to a local folder.
+  1. Download Slideport-1.4-Win64.zip and extract the entire ZIP locally.
   2. Double-click Start Slideport.cmd. Keep its console open.
   3. If the browser does not open, copy the printed http://127.0.0.1 address.
 
@@ -18,8 +25,11 @@ Import without OMERO
      containing both slide.vsi and _slide_ with all stack folders.
   3. Choose one item, review the region, scale and channels, then create
      or open the story. Use Save as > Single HTML to keep a portable copy.
-  4. Use Open to return to your folder and select another image.
-  Local slide conversion needs temporary free space. See README.md for limits.
+  4. Reopen the downloaded HTML offline and check channels and scale.
+  5. Use Open to return to your folder and select another image.
+  Local slide conversion needs temporary free space. Check marker labels.
+  Native VSI with external ETS pixels still needs validation. Scanner
+  annotations and display presets are omitted. See README.md for limits.
 
 Upgrade an existing story
   Click Upgrade existing Slideport HTML before connecting. Select the original
