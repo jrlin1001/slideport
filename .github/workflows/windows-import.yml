@@ -33,7 +33,7 @@ jobs:
           portable/Slideport/runtime/python.exe -c "import slideio; assert {'SVS','QPTIFF','VSI'} <= set(slideio.get_driver_ids())"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python import_smoke.py portable/Slideport
-      - name: Prepare tested preview package
+      - name: Prepare tested release package
         shell: pwsh
         run: |
           Copy-Item 'portable/Slideport/START HERE.txt' Slideport-1.5-Quickstart.txt
@@ -49,3 +49,30 @@ jobs:
             Slideport-1.5-Win64.zip
             Slideport-1.5-Quickstart.txt
             SHA256SUMS.txt
+            release/v1.5.md
+  release:
+    needs: import
+    if: github.repository == 'jrlin1001/slideport' && github.event_name == 'push' && github.ref == 'refs/heads/main' && startsWith(github.event.head_commit.message, 'Release Slideport v1.5 ')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v7
+        with:
+          name: slideport-windows
+      - name: Publish the Windows package tested above
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          sed -i 's/\r$//' SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
+          gh release create v1.5 --target "$GITHUB_SHA" --latest \
+            --title "Slideport v1.5 — Batch conversion to offline Mosaic stories" \
+            --notes-file release/v1.5.md \
+            Slideport-1.5-Win64.zip Slideport-1.5-Quickstart.txt SHA256SUMS.txt
+          gh release download v1.5 --dir verify
+          cd verify
+          sha256sum --check ../SHA256SUMS.txt
+          cmp SHA256SUMS.txt ../SHA256SUMS.txt

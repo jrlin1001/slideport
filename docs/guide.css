@@ -125,3 +125,6 @@ h2,h3{break-after:avoid}figure img{max-height:245px}section.lesson{padding:18px 
 .routes strong{font-size:16px}
 #examples{padding-top:28px}
 }
+.routes .batch-route{grid-column:1/-1;background:var(--tint);border-color:#9bcebd}
+.routes .batch-route:hover,.routes .batch-route:focus-visible{border-color:var(--green)}
+#batch .note code{background:transparent;padding:0}

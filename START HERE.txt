@@ -5,7 +5,8 @@ and open it locally in Chrome or Edge. Slideport is only needed to convert
 a source image or story. Keep the original images for quantitative analysis.
 
 Illustrated tutorial  https://jrlin1001.github.io/slideport/
-Release files         https://github.com/jrlin1001/slideport/releases
+Batch walkthrough     https://jrlin1001.github.io/slideport/#batch
+Release files         https://github.com/jrlin1001/slideport/releases/tag/v1.5
 
 Windows x64
   1. Download Slideport-1.5-Win64.zip and extract the entire ZIP locally.
@@ -24,8 +25,11 @@ Batch convert a folder in desktop Chrome or Edge
   3. Click Convert all. Keep the launcher and tab open until finished.
      Each image gets its own HTML, e.g. Block1/slide.ome.tiff.html.
      Existing files are skipped. A bad image does not stop the batch.
-  4. Use Stop after current to pause. Choose the same folders to resume.
-     Save CSV report for all results. Verify the stories offline.
+  4. Choose Save CSV report to check all results. The CSV includes relative
+     paths. Review them before sharing. Verify several stories offline.
+  Use Stop after current to end a run. Select the same folders to resume.
+  Existing output paths are skipped even if the input has changed. Choose
+  a fresh output folder to rebuild changed images.
   To choose a subset, use Import folder and filter before Batch convert.
   Scanner imports use the first scene, Z and time. Large slides may be
   reduced. Use individual import for custom settings and Minerva stories.

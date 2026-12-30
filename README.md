@@ -2,12 +2,13 @@
 
 Convert microscopy images, whole-slide scans and existing stories into portable Mosaic HTML. Run Slideport on your computer. Recipients can open a finished story offline in Chrome or Edge without installing anything. The included Mosaic Viewer 2.6.0 supports interactive channels, waypoints and annotations.
 
-**[Batch conversion instructions](#batch-convert-a-folder)** · **[Previous Windows release (1.4)](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip)** · [Collaborator instructions](https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt) · [Release notes](https://github.com/jrlin1001/slideport/releases/tag/v1.4)
+**[Batch conversion instructions](#batch-convert-a-folder)** · **[Download Windows x64](https://github.com/jrlin1001/slideport/releases/download/v1.5/Slideport-1.5-Win64.zip)** · [Collaborator instructions](https://github.com/jrlin1001/slideport/releases/download/v1.5/Slideport-1.5-Quickstart.txt) · [Release notes](https://github.com/jrlin1001/slideport/releases/tag/v1.5)
 
 ## Illustrated conversion tutorial
 
-[Choose your source in the Slideport 1.4 tutorial](https://jrlin1001.github.io/slideport/).
+[Choose your source in the Slideport 1.5 tutorial](https://jrlin1001.github.io/slideport/).
 
+- [Batch conversion](https://jrlin1001.github.io/slideport/#batch) shows how to convert subfolders, skip existing stories, resume and review the CSV report.
 - [Local files](https://jrlin1001.github.io/slideport/#local) covers OME-TIFF, PNG, JPEG and WebP.
 - [Whole-slide images](https://jrlin1001.github.io/slideport/#slides) covers SVS, QPTIFF and VSI, including companion folders.
 - [Import folder](https://jrlin1001.github.io/slideport/#folders) shows how to find files and exhibits in nested directories.
@@ -28,7 +29,7 @@ The tutorial runs in a web browser. Conversion runs in the local Slideport app. 
 Use Slideport 1.5 in desktop Chrome or Edge. Launch the app, then follow these steps.
 
 1. Choose **Batch convert → Choose input folder**. Select the top-level folder. Slideport scans its subfolders and displays the image count and an example output path.
-2. Choose **Choose output folder**. Select a writable destination and allow the browser to save files there. Use a separate project folder for each batch.
+2. Click **Choose output folder**. Select a writable destination and allow the browser to save files there. Use a separate project folder for each batch.
 3. Select **Convert all** and keep the tab and launcher open. Slideport writes one self-contained Mosaic HTML per image. For example, `Study/Block A/slide.ome.tiff` becomes `Block A/slide.ome.tiff.html` under the destination. Keeping the extension distinguishes files such as `slide.png` and `slide.svs`.
 4. Check the saved, skipped and failed counts. **Save CSV report** records every input, output, status and message. Review this file before sharing it, since relative paths can include identifiers. Open a saved story offline and check the colors, channels and calibration.
 

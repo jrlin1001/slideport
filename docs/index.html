@@ -4,26 +4,26 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Slideport | Microscopy image and story converter for Mosaic</title>
-<meta name="description" content="Convert OME-TIFF, SVS, QPTIFF, VSI, local images, Minerva stories and OMERO or PathViewer links into interactive, offline Mosaic HTML with Slideport 1.4.">
+<meta name="description" content="Batch convert image folders or open OME-TIFF, SVS, QPTIFF, VSI, local images, Minerva stories and OMERO or PathViewer links into interactive, offline Mosaic HTML with Slideport 1.5.">
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="guide.css">
 <script src="guide.js" defer></script>
 </head>
 <body id="top">
 <header class="wrap bar">
-<a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="36" height="36">Slideport<small>Version 1.4</small></a>
+<a class="brand" href="#top"><img src="assets/mark.svg" alt="" width="36" height="36">Slideport<small>Version 1.5</small></a>
 <nav class="links" aria-label="Resources"><a href="#sources">Sources</a><a class="optional" href="#share">Sharing</a><a href="#help">Help</a><a href="https://github.com/jrlin1001/slideport">GitHub</a></nav>
 </header>
 <main>
 <div class="hero"><div class="wrap">
 <div class="words">
-<div class="kicker">Slideport 1.4 &nbsp; / &nbsp; Microscopy image converter</div>
+<div class="kicker">Slideport 1.5 &nbsp; / &nbsp; Microscopy image converter</div>
 <h1>Turn microscopy images into Mosaic stories</h1>
-<p>Start with local files, whole-slide scans, Minerva stories or OMERO links. Share one HTML file that collaborators can explore offline in their browser.</p>
+<p>Convert an entire folder into one offline HTML story per image. You can also start with a single slide, a Minerva story or an OMERO link.</p>
 <div class="actions">
-<a class="btn" href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows x64</a>
+<a class="btn" href="https://github.com/jrlin1001/slideport/releases/download/v1.5/Slideport-1.5-Win64.zip"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5"/></svg>Download for Windows x64</a>
 <a href="#other">macOS &amp; Linux</a>
-<a href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Quickstart.txt">Quick start (.txt)</a>
+<a href="https://github.com/jrlin1001/slideport/releases/download/v1.5/Slideport-1.5-Quickstart.txt">Quick start (.txt)</a>
 </div>
 </div>
 <svg class="art" viewBox="0 0 460 245" aria-hidden="true">
@@ -44,6 +44,7 @@
 <a href="#sources">Choose a source</a>
 <a href="#launch">Launch Slideport</a>
 <hr>
+<a href="#batch">Batch conversion</a>
 <a href="#local">Local images</a>
 <a href="#slides">Scanner slides</a>
 <a href="#folders">Folders</a>
@@ -53,13 +54,14 @@
 <hr>
 <a class="plain" href="#share">Save &amp; share</a>
 <a class="plain" href="#help">Troubleshooting</a>
-<a class="plain" href="https://github.com/jrlin1001/slideport/releases/tag/v1.4">Release files ↗</a>
+<a class="plain" href="https://github.com/jrlin1001/slideport/releases/tag/v1.5">Release files ↗</a>
 </nav>
 <div class="content">
 <section id="sources">
 <h2>What are you starting with?</h2>
 <p><a href="#launch">Launch Slideport</a> on your computer, then choose a guide below.</p>
 <div class="routes">
+<a class="batch-route" href="#batch"><strong>Batch convert a folder</strong><span>Save a separate HTML story for each image and keep the subfolders</span></a>
 <a href="#local"><strong>Local images</strong><span>OME-TIFF, PNG, JPEG or WebP</span></a>
 <a href="#slides"><strong>Scanner slides</strong><span>Aperio SVS, QPTIFF or Olympus VSI</span></a>
 <a href="#folders"><strong>A folder</strong><span>Images and exhibits in subfolders</span></a>
@@ -73,17 +75,47 @@
 <div class="split">
 <div>
 <ol>
-<li>On Windows, <a href="https://github.com/jrlin1001/slideport/releases/download/v1.4/Slideport-1.4-Win64.zip">download the x64 package</a>. Extract the entire ZIP. It includes Python, the scanner readers and <strong>START HERE.txt</strong>.</li>
+<li>On Windows, <a href="https://github.com/jrlin1001/slideport/releases/download/v1.5/Slideport-1.5-Win64.zip">download the x64 package</a>. Extract the entire ZIP. It includes Python, the scanner readers and <strong>START HERE.txt</strong>.</li>
 <li>Double-click <strong>Start Slideport.cmd</strong>. Keep the console open. If needed, paste the printed address beginning with <code>http://127.0.0.1</code> into Chrome or Edge on that computer.</li>
 <li>Choose a source. You can import local files or public Minerva stories without an OMERO account.</li>
 </ol>
 <p class="note">Received a finished HTML story? Open it directly in your browser and <a href="#share">check the copy</a>. You can skip installation.</p>
 </div>
-<figure><a href="assets/start14.jpg"><img src="assets/start14.jpg" alt="Slideport 1.4 start screen with Minerva story, Local files and Import folder above the OMERO connection form."></a><figcaption>Choose the source that matches your data. Select any screenshot to enlarge it.</figcaption></figure>
+<figure><a href="assets/start15.jpg"><img src="assets/start15.jpg" alt="Slideport 1.5 start screen with Minerva story, Local files, Batch convert and Import folder above the OMERO connection form."></a><figcaption>Choose the source that matches your data. Select any screenshot to enlarge it.</figcaption></figure>
 </div>
 <details id="other"><summary>Launch on macOS or Linux</summary>
-<p>Extract the <a href="https://github.com/jrlin1001/slideport/archive/refs/tags/v1.4.zip">v1.4 source ZIP</a>. Open Terminal in the directory containing <code>app.py</code>. With Python 3.10 or newer, run <code>python3 app.py</code>. Keep Terminal open.</p>
+<p>Extract the <a href="https://github.com/jrlin1001/slideport/archive/refs/tags/v1.5.zip">v1.5 source ZIP</a>. Open Terminal in the directory containing <code>app.py</code>. With Python 3.10 or newer, run <code>python3 app.py</code>. Keep Terminal open.</p>
 <p>For SVS, QPTIFF or VSI, use a Python 3.12 virtual environment. Before starting Slideport, run <code>python3 -m pip install -r requirements-slides.txt</code> in that environment.</p></details>
+</section>
+<section class="lesson" id="batch">
+<h2>Batch convert a folder</h2>
+<p>Use desktop Chrome or Edge with the <a href="#launch">local Slideport 1.5 app</a>. In this example, the <strong>Study</strong> folder contains four images across two subfolders. Slideport creates four independent stories in a destination called <strong>Mosaic stories</strong>.</p>
+<div class="split second"><div>
+<h3>Choose the folders</h3>
+<ol>
+<li>Click <strong>Batch convert → Choose input folder</strong> and select <strong>Study</strong>. The scan includes subfolders. Check the number of images and the example output path.</li>
+<li>Click <strong>Choose output folder</strong>. Select a separate, writable folder and allow the browser to save there. The input files stay unchanged.</li>
+<li>Click <strong>Convert all</strong>. Keep the browser tab and launcher open. Slideport processes the images in sequence and continues if a file fails.</li>
+</ol>
+</div>
+<figure><a href="assets/batch15.jpg"><img loading="lazy" src="assets/batch15.jpg" alt="Batch convert images showing four inputs, an example HTML filename, the Mosaic stories destination and Convert all."></a><figcaption>Check the destination before starting. For a subset, use <a href="#folders">Import folder and filter the list</a>.</figcaption></figure>
+</div>
+<p class="note"><strong>Where will my file go?</strong> If you select <code>Study</code>, the image <code>Study/Block A/markers.ome.tiff</code> becomes <code>Mosaic stories/Block A/markers.ome.tiff.html</code>. The extension distinguishes images with the same base name.</p>
+<div class="split second"><div>
+<h3>Check the results</h3>
+<ul>
+<li><strong>Saved</strong> means the HTML was written. Open a few files offline and check the image, channels and scale. <strong>Uncalibrated</strong> means the physical pixel size was unavailable.</li>
+<li><strong>Skipped</strong> means the output already exists. Slideport leaves it unchanged, even if the source has changed.</li>
+<li><strong>Failed</strong> means the image needs attention. Select <strong>Save CSV report</strong> for the full list of file paths, results and error messages. Review paths before sharing the CSV.</li>
+</ul></div>
+<figure><a href="assets/results15.jpg"><img loading="lazy" src="assets/results15.jpg" alt="Finished batch showing four saved HTML files, zero skipped, zero failed and the Save CSV report button."></a><figcaption>All four example images were saved. Recipients can <a href="#share">open and check an individual HTML file</a> without Slideport.</figcaption></figure>
+</div>
+<h3 class="second">Stop and resume</h3>
+<p>Choose <strong>Stop after current</strong> and let the active image finish. To resume, run the same input and output folders again. Completed files are skipped. To regenerate a changed image, choose a new destination.</p>
+<details id="batch-settings"><summary>Which images and settings does the batch use?</summary>
+<p>Batch conversion handles supported OME-TIFF, SVS, QPTIFF, VSI, PNG, JPEG and WebP images. Keep <a href="#vsi">Olympus companion folders</a> intact. Hidden paths, exhibit tiles, HTML stories and ZIPs are excluded. Use individual import for <a href="#minerva">Minerva stories</a> and <a href="#examples">OMERO links</a>.</p>
+<p>Each PNG, JPEG and WebP becomes a separate story. For multichannel slides, automatic contrast uses the 1st and 99.9th percentiles per channel, with up to four channels per panel. Large slides may be reduced. Scanner images use the first scene, Z slice and time point. OME-TIFF uses the first series and requires a single Z and time point.</p>
+<p>For a custom region, scene or contrast, <a href="#slides">convert the image individually</a>. Keep your originals for quantitative analysis.</p></details>
 </section>
 <section class="lesson" id="local">
 <h2>Build a story from local images</h2>
@@ -121,10 +153,10 @@
 <ol>
 <li>Select <strong>Import folder</strong> on the start screen. In the import dialog, click <strong>Import folder</strong> and choose the top-level directory.</li>
 <li>Filter by name or folder. Select an image, ZIP or Minerva exhibit. A single match opens automatically.</li>
-<li>Finish the conversion and save it. Select <strong>Open</strong> to return to the list and choose another item. Slideport converts one story at a time.</li>
+<li>Finish the conversion and save it. Select <strong>Open</strong> to return to the list and choose another item. To process every matching image, use <a href="#batch">Batch convert</a>.</li>
 </ol>
 </div>
-<figure class="narrow"><a href="assets/folder14.jpg"><img loading="lazy" src="assets/folder14.jpg" alt="Folder results with six sources including a nested exhibit.json and local scanner slides."></a><figcaption>Use the search box to narrow the results by path.</figcaption></figure>
+<figure class="narrow"><a href="assets/filter15.jpg"><img loading="lazy" src="assets/filter15.jpg" alt="Filtering by markers finds two files in different subfolders and shows Batch convert for two images."></a><figcaption>Filtering by “markers” selects both marker images. Batch convert includes every matching image, even when only the first 100 are listed.</figcaption></figure>
 </div>
 <h3 class="second" id="vsi">Olympus VSI companion files</h3>
 <p>Keep <code>slide.vsi</code> beside the matching <code>_slide_</code> folder, including files such as <code>_slide_/stack1/frame_t.ets</code>. Select their common parent so Slideport can find both. Preserve the original names.</p>
@@ -179,7 +211,7 @@
 <li>Check that the server is <code>https://omero.hms.harvard.edu</code>. Choose <strong>Public access</strong>, then <strong>Continue with public access</strong>.</li>
 </ol>
 </div>
-<figure><a href="assets/start14.jpg"><img src="assets/start14.jpg" alt="Slideport connection screen with the HMS OMERO.web server selected and Public access highlighted."></a><figcaption>Both examples use public access. Select any screenshot to enlarge it.</figcaption></figure>
+<figure><a href="assets/start15.jpg"><img src="assets/start15.jpg" alt="Slideport connection screen with the HMS OMERO.web server selected and Public access highlighted."></a><figcaption>Both examples use public access. Select any screenshot to enlarge it.</figcaption></figure>
 </div>
 <details id="private"><summary>Use a private image or another institution’s server</summary>
 <p>For another institution, add its trusted OMERO.web HTTPS address to <code>servers.txt</code>, one address per line, and restart Slideport. Use the server address only, without a path, credentials or a query string.</p>
@@ -278,6 +310,8 @@
 </section>
 <section id="help">
 <h2>Troubleshooting</h2>
+<details><summary>Why can’t I select an output folder?</summary><p>Use desktop Chrome or Edge with the local address printed by the Slideport launcher. Select a writable project folder and grant permission to save there. If your organization restricts folder access, use individual conversion and <strong>Save as</strong>.</p></details>
+<details><summary>Why did the batch skip an updated image?</summary><p>Slideport skips an existing output path without comparing file contents. To convert a changed image, <a href="#folders">filter the folder list</a> and choose a new destination. Keep earlier copies until you have verified the new one.</p></details>
 <details><summary>Why can’t Slideport fetch my Minerva link?</summary><p>Use a public HTTPS URL. The host must allow browser access (CORS). If the page is blocked but the tiles are accessible, keep the original URL in the field and use <strong>Page blocked?</strong> to read saved HTML or JSON. Otherwise, select a complete local folder or ZIP.</p></details>
 <details><summary>Why is Continue unavailable for my slide?</summary><p>Check the crop boundaries and the Z and time indices. Reduce the region or increase downsampling to fit 32 megapixels per plane and 128 megapixels total. RGB allows at most 16,000 pixels per side.</p></details>
 <details><summary>Where do local files go?</summary><p>Folder discovery happens in the browser. The selected scanner slide and matching companions use temporary space on this computer. Allow room for the copy plus 512 MiB. The limit is 64 GiB per selection. Close the launcher normally after saving.</p></details>
@@ -285,9 +319,9 @@
 <details><summary>Why do I see suggested groups?</summary><p>Check for the original PathViewer link with its <code>cgs</code> value. If several saved sets are available, select the intended set. If there is no saved configuration, review the suggested groups or use the grouping menu. For a missing requested set, verify that your account can read it.</p></details>
 <details><summary>What if the export is too large?</summary><p>Choose a smaller output resolution or include fewer markers. An OMERO export allows up to 4,000 tiles and 500 MB of source JPEGs. Encoding and viewer code make the final HTML larger. Check the actual file size before adding it to a shared library.</p></details>
 <details><summary>Where is the finished story?</summary><p>Check the browser’s downloads. For OMERO, Slideport keeps a temporary copy for the active session. Download it before disconnecting or closing the launcher. If the session is gone, run the export again.</p></details>
-<details><summary>Can I upgrade a Slideport 1.2 HTML file?</summary><p>Launch v1.4 and choose <strong>Upgrade existing Slideport HTML</strong> before connecting. Select the original export. Open the downloaded copy ending in <code>-Slideport-1.3.html</code> and verify it. The upgrade reuses embedded tiles locally. It cannot restore previously removed metadata or browser-only settings.</p></details>
+<details><summary>Can I upgrade a Slideport 1.2 HTML file?</summary><p>Launch v1.5 and choose <strong>Upgrade existing Slideport HTML</strong> before connecting. Select the original export. Open the downloaded copy ending in <code>-Slideport-1.3.html</code> and verify it. The upgrade reuses embedded tiles locally. It cannot restore previously removed metadata or browser-only settings.</p></details>
 </section>
-<footer><span>OMERO examples from <a href="https://omero.hms.harvard.edu/">HMS OMERO</a></span><a href="https://github.com/jrlin1001/slideport/blob/v1.4/README.md">Technical notes</a><a href="#top">Back to top ↑</a></footer>
+<footer><span>OMERO examples from <a href="https://omero.hms.harvard.edu/">HMS OMERO</a></span><a href="https://github.com/jrlin1001/slideport/blob/v1.5/README.md">Technical notes</a><a href="#top">Back to top ↑</a></footer>
 </div>
 </div>
 </main>
