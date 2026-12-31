@@ -1,0 +1,73 @@
+Slideport 1.5  |  Convert microscopy images to Mosaic HTML
+2 min 40 s  ·  On-screen instructions  ·  No audio
+
+Tutorial and example links    https://jrlin1001.github.io/slideport/
+Windows download              https://github.com/jrlin1001/slideport/releases/tag/v1.5
+
+0:05  Launch Slideport
+Extract Slideport-1.5-Win64.zip. Double-click Start Slideport.cmd and keep
+the console open. Use desktop Chrome or Edge. If the browser does not open,
+paste the address printed by the launcher into a browser on that computer.
+Conversion takes place in the local Slideport app. The tutorial is a guide.
+
+0:13  Connect to OMERO
+https://jrlin1001.github.io/slideport/#roi
+Check the OMERO.web server. For the public example, choose
+https://omero.hms.harvard.edu and Continue with public access. Select
+ROI example · 1604831, then Load image. For another image, paste its full
+PathViewer link including everything after #. The cgs value selects the
+saved group configuration. An OMERO image ID alone may be ambiguous.
+For private data, use Sign in only on your trusted server. Do not enter
+credentials in the tutorial or include them in links.
+
+0:26  Check PathViewer settings
+Name the story. Confirm PathViewer · 54604, the three RGB channels and
+the display ranges. Select 4,351 × 4,169 pixels (1/8 scale). Under
+Annotations, keep Include checked and confirm three supported rectangles,
+zero skipped. Check any warnings, labels and descriptions before sharing.
+Click Create Mosaic HTML. For a multigroup example with five waypoints,
+see https://jrlin1001.github.io/slideport/#channels.
+
+0:44  Export and verify ROIs
+Stay connected while tiles download. The demonstration compresses the wait.
+Check the count and review the annotation report. Choose Download HTML,
+wait for the download to finish and disconnect from OMERO. Open the saved
+file offline. Click ROIs to check all three rectangles. In this recording
+the original ROI IDs were 159890, 159891 and 159892.
+
+1:04  Fetch a Minerva story
+https://jrlin1001.github.io/slideport/#minerva
+Use Copy XT344 link, then select Minerva story in Slideport. Paste the
+full URL into Public Minerva story URL and click Fetch story. Review the
+title, opening group and tile host. Select Make offline copy. Choose
+951 × 951 pixels for a quick preview, then Download tiles. This downloads
+15 tiles at the smallest resolution. Choose a larger size for finer detail.
+Streaming needs network access. If the host blocks browser access, use a
+complete local Minerva exhibit folder or ZIP including its tiles.
+
+1:26  Save and reopen XT344
+Click Save as → Single HTML in the viewer. Open the downloaded file offline.
+This preview has 15 layers, seven groups and eight waypoints. Click Next
+to check the Tissue architecture view. Test zooming and channel visibility.
+
+1:41  Batch convert a folder
+https://jrlin1001.github.io/slideport/#batch
+Choose Batch convert → Choose input folder. Select the parent of your
+subfolders. This demonstration uses three practice OME-TIFFs and a JPEG
+assembled from XT344 display tiles, not original quantitative data.
+Check the detected count, example output path and Automatic settings.
+Choose output folder, select a separate writable destination and approve
+write access. Choose Convert all. Keep the launcher and tab open.
+One example input is Study/Block A/Vessels.ome.tiff. Its output is
+Mosaic stories/Block A/Vessels.ome.tiff.html. Slideport preserves the
+subfolders and keeps the original extension in each output name.
+
+2:08  Check results and resume
+Review saved, skipped and failed counts. Save CSV report for individual
+outputs and errors. Uncalibrated means the physical pixel size was missing.
+Review paths in the CSV before sharing. Stop after current lets the active
+image finish. To resume, repeat the batch with the same input and output
+folders. Existing outputs are skipped even if the source changed. For a
+fresh conversion choose a new destination. The repeat run here skipped
+all four files. Open a few stories offline and check the image, scale,
+markers and annotations. Keep original images for quantitative analysis.
