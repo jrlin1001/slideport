@@ -82,3 +82,46 @@ for (let i = 1; i < 470; i++) {
   for (const [name, value] of Object.entries(attrs)) dot.setAttribute(name, value);
   cells.append(dot);
 }
+
+// The native video controls and written instructions also work without JavaScript.
+{
+  const tour = document.getElementById('tour');
+  const movie = tour.querySelector('video');
+  const status = tour.querySelector('[role=status]');
+  const buttons = [...tour.querySelectorAll('[data-start]')];
+  const unavailable = () => {
+    status.textContent = 'Unable to play here. Download the MP4 or read the steps below.';
+  };
+  tour.querySelector('.chapters').hidden = false;
+  movie.addEventListener('error', unavailable);
+  movie.addEventListener('timeupdate', () => {
+    for (const [i, button] of buttons.entries()) {
+      const until = buttons[i+1]?.dataset.start ?? 155;
+      button.setAttribute('aria-current',
+        String(movie.currentTime >= button.dataset.start && movie.currentTime < until));
+    }
+  });
+  for (const button of buttons) {
+    button.addEventListener('click', async () => {
+      status.textContent = '';
+      try {
+        movie.currentTime = Number(button.dataset.start);
+        await movie.play();
+        if (movie.getBoundingClientRect().top < 0) movie.scrollIntoView({block:'start'});
+      } catch (e) {
+        if (e.name !== 'AbortError') unavailable();
+      }
+    });
+  }
+  tour.addEventListener('toggle', () => { if (!tour.open) movie.pause(); });
+  window.addEventListener('hashchange', () => {
+    if (location.hash !== '#tour') movie.pause();
+  });
+  if (location.protocol === 'file:') {
+    const link = tour.querySelector('[download]');
+    link.removeAttribute('download');
+    link.target = '_blank';
+    link.rel = 'noopener';
+    link.textContent = 'Open local MP4 ↗';
+  }
+}

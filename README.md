@@ -6,6 +6,10 @@ Convert microscopy images, whole-slide scans and existing stories into portable 
 
 ## Illustrated conversion tutorial
 
+**[Watch the 2:40 Slideport tour](https://jrlin1001.github.io/slideport/#tour)** · [Download MP4](https://jrlin1001.github.io/slideport/tour/slideport.mp4) · [Read the steps](https://jrlin1001.github.io/slideport/tour/steps.txt)
+
+Follow the public HMS PathViewer example (1604831) from import to ROI verification, fetch a small offline copy of the XT344 Minerva story, and batch convert a folder of local images. The eight chapters include a CSV report and a repeat run that skips existing outputs.
+
 [Choose your source in the Slideport 1.5 tutorial](https://jrlin1001.github.io/slideport/).
 
 - [Batch conversion](https://jrlin1001.github.io/slideport/#batch) shows how to convert subfolders, skip existing stories, resume and review the CSV report.
